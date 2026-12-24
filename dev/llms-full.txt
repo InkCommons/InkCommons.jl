@@ -208,6 +208,39 @@ result of the `inkcommons-profile` annotation, as the profile requires (see
 [Getting started](getting-started.md)). The trace identifier table and
 the other annotations are kept.
 
+<!-- page: Metrics (https://inkcommons.github.io/InkCommons.jl/dev/metrics/) -->
+
+# Metrics
+
+Metrics are pure Julia. Each one has a method for a [`Stroke`](@ref) and one
+for an [`Ink`](@ref). A measure that needs a channel the ink does not have
+returns `nothing` (unavailable) rather than a made-up value.
+
+## Stroke statistics
+
+[`pathlength`](@ref) is the pen-down path length. [`duration`](@ref) is
+the pen-down time: pen-up time between strokes is not counted, so the
+result does not depend on how strokes share a clock (capture files count
+time from the first point of the sample, editor files from the start of
+each stroke). [`speed`](@ref) is their ratio, [`samplingrate`](@ref) the
+number of sampling intervals per time unit, and [`pressurerange`](@ref)
+the smallest and largest pressure.
+
+```julia
+using InkCommons
+
+ink = Ink([
+    Stroke([Point(0, 0; t = 0, pressure = 0.3), Point(3, 4; t = 10, pressure = 0.6)]),
+    Stroke([Point(10, 0; t = 400, pressure = 0.5), Point(10, 6; t = 420, pressure = 0.4)]),
+])
+pathlength(ink), duration(ink), speed(ink), samplingrate(ink), pressurerange(ink)
+```
+
+```julia
+untimed = Ink([Stroke([Point(0, 0), Point(1, 1)])])
+duration(untimed), speed(untimed), pressurerange(untimed)
+```
+
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
 # API design
@@ -446,10 +479,40 @@ The default trace channels of `ink`, in the order of its trace format, or the ch
 ---
 
 ```julia
+duration(stroke) -> Union{Float64,Nothing}
+duration(ink) -> Union{Float64,Nothing}
+```
+
+Pen-down time: last time minus first time of a stroke, summed over the strokes of an ink, in the units of the `T` channel (usually milliseconds). Pen-up time between strokes is not counted, so the result does not depend on how strokes share a clock. `nothing` without a `T` channel or points.
+
+
+---
+
+```julia
 normalize_xheight(ink, xheight; origin = (xmin, ymin))
 ```
 
 Express `ink` in x-height units: translate `origin` (by default the lower corner of the bounding box) to `(0, 0)`, then divide the coordinates by `xheight`, given in the units of the ink. Throws an `ArgumentError` unless `xheight` is positive and finite.
+
+
+---
+
+```julia
+pathlength(stroke) -> Float64
+pathlength(ink) -> Float64
+```
+
+Length of the pen-down path: the sum of the distances between consecutive points of each stroke, in the units of the ink. Pen-up moves between strokes are not counted.
+
+
+---
+
+```julia
+pressurerange(stroke) -> Union{Tuple{Float64,Float64},Nothing}
+pressurerange(ink) -> Union{Tuple{Float64,Float64},Nothing}
+```
+
+Smallest and largest pressure (`F` channel). `nothing` without pressure.
 
 
 ---
@@ -467,11 +530,31 @@ Throws an `ArgumentError` unless `spacing` is positive and finite.
 ---
 
 ```julia
+samplingrate(stroke) -> Union{Float64,Nothing}
+samplingrate(ink) -> Union{Float64,Nothing}
+```
+
+Mean number of sampling intervals per time unit of the `T` channel (per millisecond for times in milliseconds; multiply by 1000 for hertz), over the pen-down time. `nothing` when the duration is unavailable or zero.
+
+
+---
+
+```julia
 scale(x, s)
 scale(x, sx, sy)
 ```
 
 Scale a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) about the origin, by `s` on both axes or by `sx` and `sy`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+speed(stroke) -> Union{Float64,Nothing}
+speed(ink) -> Union{Float64,Nothing}
+```
+
+Mean pen-down speed: [`pathlength`](@ref) over [`duration`](@ref), in ink units per time unit. `nothing` when the duration is unavailable or zero.
 
 
 ---
@@ -763,6 +846,9 @@ registered nor tagged.
   `ink.preserved`, unmodelled trace attributes (`contextRef`, `brushRef`,
   `timeOffset`) in `stroke.attributes`, and traces with a `contextRef` are
   read with the channels of their context (`channels(ink, i)`).
+- Stroke statistics for strokes and inks: `pathlength`, pen-down
+  `duration`, `speed`, `samplingrate` and `pressurerange`; unavailable
+  measures are `nothing`.
 
 ### Changed
 
