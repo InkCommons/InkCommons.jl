@@ -241,6 +241,42 @@ untimed = Ink([Stroke([Point(0, 0), Point(1, 1)])])
 duration(untimed), speed(untimed), pressurerange(untimed)
 ```
 
+## Error rates
+
+[`errorrates`](@ref) computes the character and word error rates (CER and
+WER) of the InkCommons evaluation protocol (recognition repository, ADR 0004
+and `docs/evaluation.md`). Strict rates are the primary measure; lenient
+rates are reported with them, since lenient scoring can hide a change in
+meaning such as French `ou` and `où`. The separator variant only folds
+decimal separators between digits. See [`normalize_text`](@ref) and the
+variants [`Strict`](@ref), [`Lenient`](@ref) and [`Separator`](@ref).
+
+```julia
+r = errorrates("L’été, mon cœur chante !", "l'ete mon coeur change")
+cer(r.strict), cer(r.lenient), wer(r.strict), wer(r.lenient)
+```
+
+```julia
+normalize_text("« Mon cœur ! »", Strict()), normalize_text("« Mon cœur ! »", Lenient())
+```
+
+For a test set, give dictionaries from sample IDs to texts, or read the
+headerless `id<TAB>text` tables of the recognition tools as
+[`Transcripts`](@ref). Counts are summed before dividing (micro-average);
+a reference without a hypothesis counts as an empty text and in `missing`.
+A [`ScoreReport`](@ref) writes the same TSV as `inkrec score`:
+
+```julia
+refs = Dict("fr-1" => "L’été, mon cœur chante !", "en-1" => "Don’t forget the encyclopædia.")
+hyps = Dict("en-1" => "don't forget the encyclopaedia", "fr-1" => "l'ete mon coeur change")
+write(stdout, ScoreReport(refs, hyps));
+nothing # hide
+```
+
+The test suite checks this output against the Rust scorer on shared
+synthetic tables (`test/fixtures/scoring`), byte for byte; `just parity
+INKREC` regenerates them with a built `inkrec`.
+
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
 # API design
@@ -380,6 +416,15 @@ Axis-aligned bounding box, in the units of the ink.
 ---
 
 ```julia
+ErrorRates
+```
+
+Error counts of a sample or a test set for one [`TextVariant`](@ref): `samples`, `missing` hypotheses, `char_errors` over `chars` reference characters (Unicode scalars, spaces included) and `word_errors` over `words` reference words. Rates come from [`cer`](@ref) and [`wer`](@ref).
+
+
+---
+
+```julia
 Ink(strokes; channels, annotations = Annotation[], layout, timestamp = nothing,
     contexts = Dict{String,Vector{TraceChannel}}(), preserved = String[])
 ```
@@ -405,6 +450,15 @@ Raised when an InkML document is malformed, inconsistent with the InkCommons pro
 ---
 
 ```julia
+Lenient() <: TextVariant
+```
+
+Lenient normalisation, applied to the strict text: Unicode lowercase, NFD and removal of all marks; `œ` and `æ` expanded to `oe` and `ae`; ASCII apostrophes deleted and every other punctuation character replaced by a space; white space trimmed and collapsed again. Digits and symbols are kept.
+
+
+---
+
+```julia
 Point(x, y; t = nothing, pressure = nothing, tilt = nothing)
 ```
 
@@ -421,10 +475,46 @@ Point(1.0, 2.0, 10.0, 0.5, nothing)
 ---
 
 ```julia
+ScoreReport(references, hypotheses; per_sample = false)
+```
+
+Scores of a test set for the three variants, written by `write(io, report)` as the TSV of `inkrec score` in the recognition repository: a header, then for each variant (strict, lenient, separator) one row per sample in ID order when `per_sample` is true, and a total row with an empty ID. Rates are rounded to four decimals.
+
+
+---
+
+```julia
+Separator() <: TextVariant
+```
+
+The strict text with decimal separators folded: a comma, a point or the LaTeX decimal comma `{,}` between two ASCII digits becomes `.`.
+
+
+---
+
+```julia
+Strict() <: TextVariant
+```
+
+Strict normalisation: NFC; `‘ ’ ʼ` become `'` and `« » “ ”` become `"`; white space trimmed and each internal run replaced by one space. Case, accents, ligatures and punctuation are kept. The primary measure.
+
+
+---
+
+```julia
 Stroke(points; id = nothing, attributes = Pair{String,String}[])
 ```
 
 An ordered sequence of [`Point`](@ref)s drawn without lifting the pen: one InkML `trace`. `id` is the trace's `xml:id`, if any. `attributes` keeps the other attributes of the `trace` element verbatim and in order, such as `contextRef`, `brushRef` or `timeOffset`. A stroke is indexable and iterable over its points.
+
+
+---
+
+```julia
+TextVariant
+```
+
+Text normalisation of the evaluation protocol: [`Strict`](@ref), [`Lenient`](@ref) or [`Separator`](@ref). See [`normalize_text`](@ref).
 
 
 ---
@@ -450,6 +540,15 @@ An InkML `traceGroup`. `members` lists, in document order, stroke indices (`Int`
 ---
 
 ```julia
+Transcripts <: AbstractDict{String,String}
+```
+
+Texts by sample ID, read from a headerless UTF-8 table of `id<TAB>text` lines with `read(path_or_io, Transcripts)`, with the rules of the Rust scorer: blank lines are skipped, the first tab separates a non-empty, unique ID from the text (which may be empty), and further tabs belong to the text. Iteration is in ID order. Throws an `ArgumentError` for a line without a tab, an empty ID or a duplicate ID.
+
+
+---
+
+```julia
 annotation(ink, type) -> Union{String,Nothing}
 ```
 
@@ -464,6 +563,15 @@ boundingbox(ink) -> BoundingBox
 ```
 
 Smallest axis-aligned box containing every point. Empty strokes are ignored in an ink. Throws an `ArgumentError` when there is no point at all.
+
+
+---
+
+```julia
+cer(r::ErrorRates) -> Float64
+```
+
+Character error rate: character edits over reference characters, summed before dividing. With no reference character, 0 without edits and 1 otherwise. Insertions can make it larger than 1.
 
 
 ---
@@ -484,6 +592,51 @@ duration(ink) -> Union{Float64,Nothing}
 ```
 
 Pen-down time: last time minus first time of a stroke, summed over the strokes of an ink, in the units of the `T` channel (usually milliseconds). Pen-up time between strokes is not counted, so the result does not depend on how strokes share a clock. `nothing` without a `T` channel or points.
+
+
+---
+
+```julia
+errorrates(reference, hypothesis, variant::TextVariant) -> ErrorRates
+errorrates(reference, hypothesis) -> (strict, lenient, separator)
+errorrates(references, hypotheses, variant) -> ErrorRates
+errorrates(references, hypotheses) -> (strict, lenient, separator)
+```
+
+Error counts after normalising both texts with `variant` (see [`normalize_text`](@ref)). Without a variant, return a named tuple with the three variants, since strict and lenient rates are reported together.
+
+With dictionaries (or [`Transcripts`](@ref)) from sample IDs to texts, the counts are summed over the references (micro-average). A reference without a hypothesis is scored against an empty text and counted in `missing`; hypotheses without a reference are ignored.
+
+# Examples
+
+```jldoctest
+julia> r = errorrates("été", "ete");
+
+julia> cer(r.strict), cer(r.lenient)
+(0.6666666666666666, 0.0)
+```
+
+
+---
+
+```julia
+normalize_text(text, variant::TextVariant) -> String
+```
+
+Normalise `text` as the scorer does for `variant`: [`Strict`](@ref), [`Lenient`](@ref) or [`Separator`](@ref). The original text is unchanged.
+
+# Examples
+
+```jldoctest
+julia> normalize_text("« Mon cœur ! »", Strict())
+"\" Mon cœur ! \""
+
+julia> normalize_text("« Mon cœur ! »", Lenient())
+"mon coeur"
+
+julia> normalize_text("0{,}25", Separator())
+"0.25"
+```
 
 
 ---
@@ -573,6 +726,15 @@ translate(x, dx, dy)
 ```
 
 Move a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) by `(dx, dy)`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+wer(r::ErrorRates) -> Float64
+```
+
+Word error rate: word edits over reference words (non-empty whitespace-separated tokens), with the same rules as [`cer`](@ref).
 
 <!-- page: Roadmap (https://inkcommons.github.io/InkCommons.jl/dev/generated/ROADMAP/) -->
 
@@ -849,6 +1011,11 @@ registered nor tagged.
 - Stroke statistics for strokes and inks: `pathlength`, pen-down
   `duration`, `speed`, `samplingrate` and `pressurerange`; unavailable
   measures are `nothing`.
+- Strict, lenient and separator character and word error rates of the
+  evaluation protocol: `normalize_text`, `errorrates`, `cer`, `wer`,
+  `Transcripts` tables and `ScoreReport`, which writes the same TSV as the
+  Rust `inkrec score`, with parity tests on shared synthetic tables.
+- `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
 
 ### Changed
 
