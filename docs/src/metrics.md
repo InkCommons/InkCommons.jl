@@ -34,6 +34,30 @@ untimed = Ink([Stroke([Point(0, 0), Point(1, 1)])])
 duration(untimed), speed(untimed), pressurerange(untimed)
 ```
 
+## x-height and baseline
+
+When an ink carries a `truth` annotation and the truth alignment of the
+InkCommons profile, [`xheight`](@ref) and [`baseline`](@ref) estimate its
+x-height and baseline from the body letters `a c e i m n o r s u v w x z`
+(accented forms included), as the graphometry decision of the recognition
+repository (ADR 0043) defines them. Each letter counts once, with its main
+ink range, so the dot of the i and the accents are left out. `y` points
+down, as in InkML. [`normalize_xheight`](@ref) without an x-height uses
+both estimates.
+
+```@example metrics
+path = joinpath(pkgdir(InkCommons), "test", "fixtures", "connected-ete.inkml")
+ete = read(path, Ink)
+annotation(ete, "truth"), xheight(ete), baseline(ete)
+```
+
+```@example metrics
+boundingbox(normalize_xheight(ete))
+```
+
+Operations that change points clear the truth alignment, as the profile
+requires, so estimate the x-height before transforming the ink.
+
 ## Error rates
 
 [`errorrates`](@ref) computes the character and word error rates (CER and

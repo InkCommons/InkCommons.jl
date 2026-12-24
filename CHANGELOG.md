@@ -29,6 +29,8 @@ registered nor tagged.
   `Transcripts` tables and `ScoreReport`, which writes the same TSV as the
   Rust `inkrec score`, with parity tests on shared synthetic tables.
 - `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
+- `xheight` and `baseline` estimated from the body letters of the truth
+  alignment, and `normalize_xheight(ink)` with these estimates.
 
 ### Changed
 

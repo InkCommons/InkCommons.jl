@@ -21,7 +21,7 @@ export Point, Stroke, TraceChannel, Annotation, TraceGroup, Ink
 export strokes, channels, annotation
 export BoundingBox, boundingbox, translate, scale, resample, normalize_xheight
 export InkMLError
-export pathlength, duration, speed, samplingrate, pressurerange
+export pathlength, duration, speed, samplingrate, pressurerange, xheight, baseline
 export TextVariant, Strict, Lenient, Separator, normalize_text
 export ErrorRates, errorrates, cer, wer, Transcripts, ScoreReport
 
@@ -32,5 +32,6 @@ include("inkml/read.jl")
 include("inkml/write.jl")
 include("metrics/statistics.jl")
 include("metrics/errorrates.jl")
+include("metrics/xheight.jl")
 
 end # module InkCommons
