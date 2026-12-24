@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+#
+# Allow-list (gitallow): ignore everything, then allow tracked paths only.
+*
+
+# Root files
+!/.gitignore
+!/.editorconfig
+!/.JuliaFormatter.toml
+!/.pre-commit-config.yaml
+!/.yamllint.yml
+!/.markdownlint.yml
+!/.typos.toml
+!/.lychee.toml
+!/codecov.yml
+!/Project.toml
+!/Artifacts.toml
+!/README.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/CODE_OF_CONDUCT.md
+!/SECURITY.md
+!/LICENSE.md
+!/ROADMAP.md
+!/upstream-bugs.md
+!/CITATION.cff
+!/REUSE.toml
+!/justfile
+
+# Directories
+!/.github/
+!/.github/**
+!/LICENSES/
+!/LICENSES/**
+!/src/
+!/src/**
+!/ext/
+!/ext/**
+!/test/
+!/test/**
+!/docs/
+!/docs/**
+!/benchmark/
+!/benchmark/**
+!/examples/
+!/examples/**
+!/scripts/
+!/scripts/**
+!/deps/
+!/deps/**
+
+# Re-ignore generated or local files inside allowed directories
+Manifest.toml
+Manifest-v*.toml
+LocalPreferences.toml
+/docs/build/
+/docs/src/generated/
+/deps/build.log
+/deps/deps.jl
+/deps/usr/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+lcov.info
+/coverage/
+.DS_Store
+
+# Never track agent or local specification files
+CLAUDE.md
+AGENTS.md
+.agent/
+.claude/
+.specify/
+spec.md
+specs/

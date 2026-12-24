@@ -1,0 +1,11 @@
+[deps]
+InkCommons = "28afed7c-f781-4367-9591-538613a9f2db"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+InkCommons = {path = "../.."}
+
+[compat]
+JET = "0.13"
+Test = "1"

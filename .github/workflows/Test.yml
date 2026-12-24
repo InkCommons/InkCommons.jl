@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Julia ${{ matrix.version }} - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: ${{ matrix.version == 'nightly' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1.10", "1.13", "nightly"]
+        os: [ubuntu-latest]
+        include:
+          - version: "1.13"
+            os: macos-latest
+          - version: "1.13"
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v3
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+
+  jet:
+    name: JET.jl - Julia 1.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+      - uses: julia-actions/cache@v3
+      - name: Run JET.jl
+        run: |
+          julia --project=test/jet -e 'using Pkg; Pkg.instantiate()'
+          julia --project=test/jet test/jet/runjet.jl

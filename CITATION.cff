@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "InkCommons.jl: Julia entry point to the InkCommons ink and gesture tools"
+authors:
+  - name: "InkCommons contributors"
+license: MIT
+repository-code: "https://github.com/InkCommons/InkCommons.jl"
+url: "https://inkcommons.github.io/InkCommons.jl/dev/"
+keywords:
+  - handwriting
+  - digital ink
+  - InkML
+  - Julia

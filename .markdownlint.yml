@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+default: true
+MD013: false          # long lines (tables and links)
+MD024:
+  siblings_only: true # repeated headings in the changelog
+MD033: false          # inline HTML (SPDX comments)
+MD041: false          # first line is an SPDX comment or a Documenter block
+MD046: false          # Documenter code blocks

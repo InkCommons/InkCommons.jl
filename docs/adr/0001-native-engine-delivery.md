@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2026 InkCommons contributors
+SPDX-License-Identifier: MIT
+-->
+
+# 0001 · Deliver the native engine as lazy artifacts from GitHub releases
+
+- Status: accepted (maintainer decision)
+- Date: 2026-12-24
+- Milestone: designed in 0.0.1, implemented from 0.0.3
+
+## Context
+
+Recognition, synthesis and gesture comparison (milestones 0.0.3 to 0.0.5)
+run in the InkCommons engine, written in Rust in the recognition
+repository. Julia needs a native library with a C ABI to call it.
+
+The usual Julia route is a binary builder recipe in Yggdrasil, producing a
+JLL package in the General registry. Each recipe and each update needs a
+review in Yggdrasil, which takes days. The engine changes often during the
+0.0.x milestones, so this delay would block every engine update.
+
+The core of the package (types, InkML, metrics) must stay usable without any
+native code, for instance on platforms without a prebuilt library.
+
+## Decision
+
+1. Do not plan a Yggdrasil recipe or a JLL package for now.
+2. Build the Rust C-ABI library (`cdylib`) in GitHub Actions, in this
+   repository or in the recognition repository, for:
+   - Linux x86_64 and aarch64 (glibc);
+   - macOS x86_64 and aarch64;
+   - Windows x86_64.
+3. Publish one archive per platform as GitHub release assets, with a
+   SHA-256 checksum for each.
+4. Consume them through `Artifacts.toml` with `lazy = true`, one entry per
+   platform with its `sha256` and `git-tree-sha1`, so that only users of
+   the engine download it, on first use.
+5. Let the `INKCOMMONS_LIB` environment variable point to a local build of
+   the library. When it is set, the package loads that file and never
+   downloads the artifact. This serves engine development and unsupported
+   platforms.
+6. Keep a pure-Julia core: `Point`, `Stroke`, `Ink`, InkML and metrics never
+   load the native library. Only engine-backed functions do, at their first
+   call.
+7. Check the C ABI version exported by the library at load time and refuse
+   an incompatible library with a clear error.
+
+## Consequences
+
+- Engine updates need a release in the producing repository and an update
+  of `Artifacts.toml` here, without an external review queue.
+- The package is installable everywhere; engine functions raise an error
+  that names `INKCOMMONS_LIB` on platforms without an artifact.
+- The release workflow must produce reproducible archives and checksums.
+  Its CI must test loading each artifact on its platform.
+- Lazy artifacts need `LazyArtifacts` as a dependency once the engine
+  arrives (0.0.3).
+- A Yggdrasil recipe stays possible later, once the C ABI is stable; this
+  ADR would then be superseded.

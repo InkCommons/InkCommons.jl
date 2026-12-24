@@ -1,0 +1,7 @@
+name = "InkCommons"
+uuid = "28afed7c-f781-4367-9591-538613a9f2db"
+authors = ["InkCommons contributors"]
+version = "0.0.1-DEV"
+
+[compat]
+julia = "1.10"

@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+permissions:
+  contents: write
+  pages: write
+  statuses: write
+
+jobs:
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+      - uses: julia-actions/cache@v3
+      - name: Instantiate
+        run: julia --project=docs -e 'using Pkg; Pkg.instantiate()'
+      - name: Build (fails on any warning)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          julia --project=docs docs/make.jl 2>&1 | tee docs-build.log
+          test "${PIPESTATUS[0]}" -eq 0
+          if grep -q "Warning:" docs-build.log; then
+            echo "::error::The documentation build emitted warnings"
+            exit 1
+          fi
+          test -s docs/build/llms.txt
+          test -s docs/build/llms-full.txt

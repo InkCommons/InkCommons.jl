@@ -1,0 +1,111 @@
+<!--
+SPDX-FileCopyrightText: 2026 InkCommons contributors
+SPDX-License-Identifier: MIT
+-->
+
+# Requirements
+
+Requirements use the EARS syntax (Easy Approach to Requirements Syntax) and
+the MoSCoW priorities:
+
+- **Must**: required for the milestone;
+- **Should**: important, planned for the milestone when possible;
+- **Could**: desirable if time allows;
+- **Won't**: explicitly out of scope for now.
+
+EARS patterns: *ubiquitous* ("The package shall …"), *event-driven*
+("When …, the package shall …"), *state-driven* ("While …"), *optional
+feature* ("Where …") and *unwanted behaviour* ("If …, then the package
+shall …").
+
+The *milestone* column refers to the [roadmap](https://github.com/InkCommons/InkCommons.jl/blob/main/ROADMAP.md).
+
+## Package and quality (GEN)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| GEN-001 | Must | 0.0.1 | The package shall support Julia 1.10 (LTS) and the current Julia release (1.13). |
+| GEN-002 | Must | 0.0.1 | The package shall provide its core (types, InkML, geometry, metrics) in pure Julia without a binary dependency. |
+| GEN-003 | Must | 0.0.1 | The package shall not access the network. |
+| GEN-004 | Must | 0.0.1 | The package shall be licensed under MIT and shall not depend on packages with non-commercial licence terms. |
+| GEN-005 | Must | 0.0.1 | The repository shall pass `reuse lint`. |
+| GEN-006 | Must | 0.0.1 | The package shall pass the Aqua.jl checks. |
+| GEN-007 | Should | 0.0.1 | The package shall pass JET.jl analysis on the current Julia release. |
+| GEN-008 | Must | 0.0.1 | When the documentation is built, the build shall produce `llms.txt` and `llms-full.txt` and shall emit no warning. |
+| GEN-009 | Must | 0.0.1 | The public API shall use multiple dispatch on types (for example `read(io, Ink)`) rather than names that encode a type. |
+
+## Ink model (INK)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| INK-001 | Must | 0.0.1 | The package shall represent a sample point with `x` and `y` coordinates and optional time `t`, `pressure` and `tilt`. |
+| INK-002 | Must | 0.0.1 | The package shall represent a stroke as an ordered sequence of points with an optional XML identifier. |
+| INK-003 | Must | 0.0.1 | The package shall represent an ink sample as strokes in document order, with their channels, groups and annotations. |
+| INK-004 | Must | 0.0.1 | If the points of a stroke do not carry exactly the channels declared by the ink, then the package shall throw an `ArgumentError`. |
+| INK-005 | Must | 0.0.1 | The package shall compute the bounding box of a stroke and of an ink sample. |
+| INK-006 | Must | 0.0.1 | The package shall translate and scale ink without changing the number of points or their order. |
+| INK-007 | Must | 0.0.1 | When asked to resample a stroke with a spacing, the package shall return points evenly spaced along its arc length, keeping both end points, and interpolating the optional channels linearly. |
+| INK-008 | Must | 0.0.1 | When given an x-height, the package shall express the ink in x-height units. |
+| INK-009 | Must | 0.0.1 | If a geometric operation changes the points of an ink, then the package shall clear the recognition result and the truth alignment of the InkCommons profile and keep its trace identifier table. |
+| INK-010 | Must | 0.0.1 | If an empty bounding box is requested, then the package shall throw an `ArgumentError`. |
+
+## InkML (XML)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| XML-001 | Must | 0.0.1 | When reading an InkML document of the InkCommons profile v1 with `read(path_or_io, Ink)`, the package shall return every physical trace as one stroke, in document order, through nested trace groups. |
+| XML-002 | Must | 0.0.1 | When writing an ink with `write(path_or_io, ink)`, the package shall write every stroke, point value, channel, trace identifier, trace group and annotation, so that reading the result gives an equal ink. |
+| XML-003 | Must | 0.0.1 | The package shall keep the text of every top-level annotation, including unknown types and the `inkcommons-profile` JSON, unchanged. |
+| XML-004 | Must | 0.0.1 | If the profile `traceIds` table is not empty and does not match the trace identifiers, then the package shall throw an `InkMLError`. |
+| XML-005 | Must | 0.0.1 | If a document uses a construct the package cannot preserve (difference encodings, unknown channels, unknown elements), then the package shall throw an `InkMLError` instead of dropping data. |
+| XML-006 | Must | 0.0.1 | If two traces share an `xml:id`, then the package shall throw an `InkMLError`. |
+| XML-007 | Should | 0.0.1 | The package shall keep the optional capture `timestamp` of the context. |
+| XML-008 | Should | 0.0.1 | The package shall write numbers in plain decimal notation that reads back as the same `Float64`. |
+| XML-009 | Won't | 0.0.1 | The package will not validate full W3C InkML. |
+| XML-010 | Must | 0.0.1 | The package shall never fetch external data referenced by a document. |
+
+## Metrics (MET)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| MET-001 | Must | 0.0.2 | The package shall compute stroke statistics: path length, duration, pen-down speed, sampling rate and pressure range. |
+| MET-002 | Should | 0.0.2 | When the truth alignment is present, the package shall estimate the x-height and the baseline. |
+| MET-003 | Should | 0.0.2 | The package shall estimate the slant of an ink sample. |
+| MET-004 | Must | 0.0.2 | The package shall compute strict and lenient character and word error rates with their edit counts and reference lengths. |
+
+## Recognition (REC)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| REC-001 | Must | 0.0.3 | When `recognize(ink)` is called, the package shall behave as `recognize(ink, Auto())`. |
+| REC-002 | Must | 0.0.3 | When `recognize(ink, Auto())` is called, the package shall analyse the page, recognise each region with its content kind and keep unresolved regions marked. |
+| REC-003 | Must | 0.0.3 | The package shall return a `Recognition{K}` with N-best candidates, scores and stroke links. |
+| REC-004 | Must | 0.0.3 | Where the `INKCOMMONS_LIB` environment variable is set, the package shall load the engine library from that path instead of the artifact. |
+| REC-005 | Must | 0.0.3 | If no engine library is available for the platform, then the package shall throw an error naming `INKCOMMONS_LIB`. |
+
+## Synthesis and gesture comparison (SYN, GES)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| SYN-001 | Must | 0.0.4 | When given a text, a school hand and a seed, the package shall synthesise the same ink for the same inputs. |
+| SYN-002 | Should | 0.0.4 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| GES-001 | Must | 0.0.5 | When `compare(ink, hand)` is called with a school hand, the package shall return a per-letter report. |
+
+## Graphometry (GRA)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| GRA-001 | Must | 0.0.6 | When `profile(samples; texts)` is called, the package shall return a `StyleProfile` in the `inkcommons-style-profile` version 1 format. |
+| GRA-002 | Must | 0.0.6 | The package shall read and write style profiles and validate them against the schema. |
+| GRA-003 | Must | 0.0.6 | When writing a style profile, the package shall create the file with mode `600`. |
+| GRA-004 | Must | 0.0.6 | If the target path of a style profile is inside a git work tree and `force` is not `true`, then the package shall refuse to write it. |
+| GRA-005 | Must | 0.0.6 | If a population profile pools fewer than five writers, then the package shall mark it as not publishable. |
+| GRA-006 | Must | 0.0.6 | The documentation shall use synthetic writers only in its examples and shall include a privacy page. |
+| GRA-007 | Won't | 0.0.6 | The package will not upload profiles or samples anywhere. |
+
+## Engine delivery (ENG)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| ENG-001 | Must | 0.0.3 | The engine library shall be delivered as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
+| ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |

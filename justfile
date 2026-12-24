@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+# Main entry points of InkCommons.jl. Run `just` to list them.
+
+current := "1.13"
+lts := "1.10"
+
+# List the recipes
+default:
+    @just --list
+
+# Instantiate the package, test, JET and docs environments
+instantiate:
+    julia +{{current}} --project=. -e 'using Pkg; Pkg.instantiate()'
+    julia +{{current}} --project=docs -e 'using Pkg; Pkg.instantiate()'
+    julia +{{current}} --project=test/jet -e 'using Pkg; Pkg.instantiate()'
+
+# Run the test suite (`just test 1.10` for the LTS)
+test version=current:
+    julia +{{version}} --project=. -e 'using Pkg; Pkg.test()'
+
+# Run the test suite on the LTS and the current Julia
+test-all: (test lts) (test current)
+
+# Run JET.jl static analysis on the current Julia
+jet:
+    julia +{{current}} --project=test/jet -e 'using Pkg; Pkg.instantiate()'
+    julia +{{current}} --project=test/jet test/jet/runjet.jl
+
+# Build the documentation (fails on any warning) with llms.txt and llms-full.txt
+docs:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    log="$(mktemp)"
+    julia +{{current}} --project=docs -e 'using Pkg; Pkg.instantiate()' || exit 1
+    julia +{{current}} --project=docs docs/make.jl 2>&1 | tee "$log"
+    rc=${PIPESTATUS[0]}
+    if grep -q "Warning:" "$log"; then echo "error: documentation warnings"; rc=1; fi
+    rm -f "$log"
+    [ "$rc" -eq 0 ] && test -s docs/build/llms.txt && test -s docs/build/llms-full.txt
+
+# Format the Julia code
+format:
+    julia +{{current}} --startup-file=no --project=@juliaformatter -e 'using Pkg; Base.find_package("JuliaFormatter") === nothing && Pkg.add(name = "JuliaFormatter", version = "2"); using JuliaFormatter; format(".")'
+
+# Run every pre-commit hook on all files
+lint:
+    pre-commit run --all-files
+
+# Check REUSE compliance
+reuse:
+    reuse lint

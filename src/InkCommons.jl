@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 InkCommons contributors
+# SPDX-License-Identifier: MIT
+
+"""
+    InkCommons
+
+Julia entry point to the InkCommons ink and gesture tools.
+
+The pure-Julia core holds the ink types, the InkML reader and writer for the
+InkCommons profile v1, and geometric operations. It has no binary
+dependency. See the documentation for the roadmap of later phases
+(metrics, recognition, synthesis, gesture comparison and graphometry).
+"""
+module InkCommons
+
+end # module InkCommons

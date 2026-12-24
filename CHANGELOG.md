@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 InkCommons contributors
+SPDX-License-Identifier: MIT
+-->
+
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Milestones `0.0.x` are roadmap phases, not releases: they are neither
+registered nor tagged.
+
+## [Unreleased]
+
+### Added
+
+- Package scaffold for Julia 1.10 and later: tests with TestItemRunner.jl,
+  Aqua.jl and JET.jl checks, Documenter.jl documentation with a landing page,
+  `llms.txt` and `llms-full.txt`.
+- Continuous integration on Julia 1.10, 1.13 and nightly; documentation,
+  lint, TagBot, CompatHelper and Dependabot workflows; pre-commit
+  configuration and a `justfile`.
+- Governance: licence (MIT), REUSE compliance, code of conduct (Contributor
+  Covenant 3.0), security policy, contributing guide, roadmap, EARS
+  requirements and ADR 0001 on the delivery of the native engine.
+- API design of the later milestones and a privacy page.
