@@ -6,6 +6,7 @@
 
 - [Home](https://inkcommons.github.io/InkCommons.jl/dev/)
 - [Getting started](https://inkcommons.github.io/InkCommons.jl/dev/getting-started/)
+- [InkML](https://inkcommons.github.io/InkCommons.jl/dev/inkml/)
 - [API design](https://inkcommons.github.io/InkCommons.jl/dev/design/)
 - [Privacy](https://inkcommons.github.io/InkCommons.jl/dev/privacy/)
 - [Reference](https://inkcommons.github.io/InkCommons.jl/dev/api/)
