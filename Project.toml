@@ -1,7 +1,7 @@
 name = "InkCommons"
 uuid = "28afed7c-f781-4367-9591-538613a9f2db"
 authors = ["InkCommons contributors"]
-version = "0.0.2-DEV"
+version = "0.0.2"
 
 [deps]
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"

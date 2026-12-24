@@ -14,6 +14,10 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-24
+
+Milestone of phase 1 (not registered, not tagged).
+
 ### Added
 
 - Lossless reading and writing of the InkML files of the InkCommons editor:

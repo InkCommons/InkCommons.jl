@@ -21,9 +21,11 @@ recognition models, which lives in the
 
 ## Status
 
-Milestone 0.0.1 (phase 0) is complete: ink types, geometry, and lossless
-InkML read and write. The next milestone is 0.0.2 (metrics). The package is
-not registered.
+Milestones 0.0.1 and 0.0.2 are complete: ink types, geometry, lossless
+InkML read and write (including the files of the InkCommons editor), stroke
+statistics, x-height, baseline, slant and the error rates of the evaluation
+protocol. The next milestone is 0.0.3 (recognition). The package is not
+registered.
 See the [roadmap](https://github.com/InkCommons/InkCommons.jl/blob/main/ROADMAP.md)
 for metrics, recognition, synthesis, gesture comparison and graphometry.
 
