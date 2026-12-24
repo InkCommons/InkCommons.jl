@@ -24,3 +24,10 @@ path = "CODE_OF_CONDUCT.md"
 precedence = "override"
 SPDX-FileCopyrightText = "Organization for Ethical Source"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+# Scoring fixtures: headerless TSV, which cannot carry a comment.
+path = "test/fixtures/scoring/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

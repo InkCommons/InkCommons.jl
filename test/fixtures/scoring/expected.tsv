@@ -1,0 +1,4 @@
+id	variant	samples	missing	char_errors	chars	cer	word_errors	words	wer
+	strict	21	1	93	315	0.2952	38	60	0.6333
+	lenient	21	1	37	291	0.1271	13	60	0.2167
+	separator	21	1	89	313	0.2843	36	60	0.6000

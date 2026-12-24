@@ -1,0 +1,22 @@
+fr-ete	l'ete mon coeur change
+en-dont	don't forget the encyclopaedia
+fr-quotes	" Mon coeur ! " dit il "Encyclopaedia"
+fr-punct	jean paul hello world
+
+dec-1	3.14 et 0.25 ; a. b, 3. 1
+ws-1	a b c d e
+ws-2	x y z w
+tab	a b c
+nfd	été
+greek	οδος σας σ
+turkish	istanbul
+german	straße
+ligature	fin oeuvre ae
+symbols	+5 € = x2
+only-punct	
+empty-ref	abc
+empty-hyp	
+tie-cer	abcdefghijklmnopqrstuvwxyzabcdeX
+tie-3	XbcdefghijklmnopXrstuvwxyzabcdeX
+apostrophes	l ami 'quote' 'ok
+only-in-hyps	ignored

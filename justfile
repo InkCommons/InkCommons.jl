@@ -51,3 +51,11 @@ lint:
 # Check REUSE compliance
 reuse:
     reuse lint
+
+# The parity fixtures come from the Rust scorer of the recognition repository.
+# Regenerate the scoring parity fixtures with a built `inkrec`, then test them
+parity inkrec:
+    cd test/fixtures/scoring && {{inkrec}} score refs.tsv hyps.tsv > expected.tsv
+    cd test/fixtures/scoring && {{inkrec}} score refs.tsv hyps.tsv --per-sample > expected-per-sample.tsv
+    git diff --exit-code -- test/fixtures/scoring
+    julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["parity"])'

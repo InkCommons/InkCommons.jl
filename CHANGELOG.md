@@ -24,6 +24,11 @@ registered nor tagged.
 - Stroke statistics for strokes and inks: `pathlength`, pen-down
   `duration`, `speed`, `samplingrate` and `pressurerange`; unavailable
   measures are `nothing`.
+- Strict, lenient and separator character and word error rates of the
+  evaluation protocol: `normalize_text`, `errorrates`, `cer`, `wer`,
+  `Transcripts` tables and `ScoreReport`, which writes the same TSV as the
+  Rust `inkrec score`, with parity tests on shared synthetic tables.
+- `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
 
 ### Changed
 

@@ -33,3 +33,39 @@ pathlength(ink), duration(ink), speed(ink), samplingrate(ink), pressurerange(ink
 untimed = Ink([Stroke([Point(0, 0), Point(1, 1)])])
 duration(untimed), speed(untimed), pressurerange(untimed)
 ```
+
+## Error rates
+
+[`errorrates`](@ref) computes the character and word error rates (CER and
+WER) of the InkCommons evaluation protocol (recognition repository, ADR 0004
+and `docs/evaluation.md`). Strict rates are the primary measure; lenient
+rates are reported with them, since lenient scoring can hide a change in
+meaning such as French `ou` and `où`. The separator variant only folds
+decimal separators between digits. See [`normalize_text`](@ref) and the
+variants [`Strict`](@ref), [`Lenient`](@ref) and [`Separator`](@ref).
+
+```@example metrics
+r = errorrates("L’été, mon cœur chante !", "l'ete mon coeur change")
+cer(r.strict), cer(r.lenient), wer(r.strict), wer(r.lenient)
+```
+
+```@example metrics
+normalize_text("« Mon cœur ! »", Strict()), normalize_text("« Mon cœur ! »", Lenient())
+```
+
+For a test set, give dictionaries from sample IDs to texts, or read the
+headerless `id<TAB>text` tables of the recognition tools as
+[`Transcripts`](@ref). Counts are summed before dividing (micro-average);
+a reference without a hypothesis counts as an empty text and in `missing`.
+A [`ScoreReport`](@ref) writes the same TSV as `inkrec score`:
+
+```@example metrics
+refs = Dict("fr-1" => "L’été, mon cœur chante !", "en-1" => "Don’t forget the encyclopædia.")
+hyps = Dict("en-1" => "don't forget the encyclopaedia", "fr-1" => "l'ete mon coeur change")
+write(stdout, ScoreReport(refs, hyps));
+nothing # hide
+```
+
+The test suite checks this output against the Rust scorer on shared
+synthetic tables (`test/fixtures/scoring`), byte for byte; `just parity
+INKREC` regenerates them with a built `inkrec`.
