@@ -23,13 +23,61 @@ Pkg.add(url = "https://github.com/InkCommons/InkCommons.jl")
 
 # Getting started
 
+## Ink types
+
+An ink sample is made of strokes, and a stroke of points. A [`Point`](@ref)
+has `x` and `y` coordinates and optional time `t`, `pressure` and `tilt`.
+Every point of an [`Ink`](@ref) carries the same channels.
+
 ```julia
 using InkCommons
-InkCommons isa Module
+
+zigzag = Stroke([Point(10i, isodd(i) ? 140 : 100; t = 8i, pressure = 0.5) for i in 0:4]; id = "t0")
+dot = Stroke([Point(20, 80; t = 60, pressure = 0.4)])
+ink = Ink([zigzag, dot]; annotations = [Annotation("truth", "i")])
 ```
 
-The ink types and the InkML reader arrive with milestone 0.0.1; see the
-[roadmap](generated/ROADMAP.md).
+```julia
+[c.name for c in channels(ink)], length(ink), annotation(ink, "truth")
+```
+
+Strokes are vectors of points, and an ink iterates over its strokes:
+
+```julia
+ink[1][2], sum(length, ink)
+```
+
+## Geometry
+
+```julia
+boundingbox(ink)
+```
+
+[`translate`](@ref) and [`scale`](@ref) move and scale points, strokes and
+inks. [`normalize_xheight`](@ref) expresses an ink in x-height units: here
+the body of the letters is 40 units high, and the origin is moved to the
+left end of the baseline (`y = 140`, with `y` growing downwards).
+
+```julia
+unit = normalize_xheight(ink, 40; origin = (0, 140))
+boundingbox(unit)
+```
+
+[`resample`](@ref) places points evenly along the arc length of each
+stroke, keeping both ends and interpolating time, pressure and tilt:
+
+```julia
+even = resample(unit, 0.25)
+length(even[1]), first(even[1]), last(even[1])
+```
+
+## Ink changes and the InkCommons profile
+
+When an ink carries the `inkcommons-profile` annotation of the InkCommons
+InkML profile v1, any operation that changes points (translation, scaling,
+normalisation, resampling) clears its truth alignment and its recognition
+result, and keeps its trace identifier table, as the profile requires.
+Other annotations are kept unchanged.
 
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
@@ -147,6 +195,168 @@ InkCommons
 Julia entry point to the InkCommons ink and gesture tools.
 
 The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, and geometric operations. It has no binary dependency. See the documentation for the roadmap of later phases (metrics, recognition, synthesis, gesture comparison and graphometry).
+
+
+---
+
+```julia
+Annotation(type, text, attributes::Pair...)
+```
+
+An InkML `annotation` element: its `type` attribute, its text, and its other attributes in order (for instance `"encoding" => "application/json"`). The text is kept exactly as read.
+
+
+---
+
+```julia
+BoundingBox(xmin, ymin, xmax, ymax)
+```
+
+Axis-aligned bounding box, in the units of the ink.
+
+
+---
+
+```julia
+Ink(strokes; channels, annotations = Annotation[], layout, timestamp = nothing)
+```
+
+An ink sample: [`Stroke`](@ref)s in document order, the trace [`TraceChannel`](@ref)s they share, the top-level [`Annotation`](@ref)s, and the `layout` of strokes and [`TraceGroup`](@ref)s. `timestamp` is the `timeString` of the capture start, if any.
+
+`channels` defaults to `X` and `Y` plus the optional channels present in the first point. `layout` defaults to the stroke indices `1:n` without groups. An `Ink` is indexable and iterable over its strokes.
+
+Throws an `ArgumentError` if a point does not carry exactly the channels of the ink, or if `layout` does not list every stroke once, in order.
+
+
+---
+
+```julia
+InkMLError(message)
+```
+
+Raised when an InkML document is malformed, inconsistent with the InkCommons profile v1, or uses a construct that cannot be kept without loss.
+
+
+---
+
+```julia
+Point(x, y; t = nothing, pressure = nothing, tilt = nothing)
+```
+
+One ink sample: coordinates `x` and `y`, and the optional time `t`, `pressure` and `tilt` (a pair of angles, InkML channels `OTx` and `OTy`). Values are stored as `Float64`; a missing channel is `nothing`.
+
+# Examples
+
+```jldoctest
+julia> Point(1, 2; t = 10, pressure = 0.5)
+Point(1.0, 2.0, 10.0, 0.5, nothing)
+```
+
+
+---
+
+```julia
+Stroke(points; id = nothing)
+```
+
+An ordered sequence of [`Point`](@ref)s drawn without lifting the pen: one InkML `trace`. `id` is the trace's `xml:id`, if any. A stroke is indexable and iterable over its points.
+
+
+---
+
+```julia
+TraceChannel(name, attributes::Pair...)
+```
+
+An InkML trace channel, such as `TraceChannel("T", "type" => "decimal", "units" => "ms")`. `attributes` holds the other XML attributes of the `channel` element, in order.
+
+Supported names are `X`, `Y`, `T` (time), `F` (pressure), `OTx` and `OTy` (tilt, always together).
+
+
+---
+
+```julia
+TraceGroup(id, children; annotations = Annotation[])
+```
+
+An InkML `traceGroup`. `children` lists, in document order, stroke indices (`Int`, into the strokes of the [`Ink`](@ref)) and nested trace groups. `id` is the group's `xml:id`, or `nothing`.
+
+
+---
+
+```julia
+annotation(ink, type) -> Union{String,Nothing}
+```
+
+The text of the first top-level annotation of `ink` with this `type`, or `nothing`.
+
+
+---
+
+```julia
+boundingbox(stroke) -> BoundingBox
+boundingbox(ink) -> BoundingBox
+```
+
+Smallest axis-aligned box containing every point. Empty strokes are ignored in an ink. Throws an `ArgumentError` when there is no point at all.
+
+
+---
+
+```julia
+channels(ink) -> Vector{TraceChannel}
+```
+
+The trace channels of `ink`, in the order of its trace format.
+
+
+---
+
+```julia
+normalize_xheight(ink, xheight; origin = (xmin, ymin))
+```
+
+Express `ink` in x-height units: translate `origin` (by default the lower corner of the bounding box) to `(0, 0)`, then divide the coordinates by `xheight`, given in the units of the ink. Throws an `ArgumentError` unless `xheight` is positive and finite.
+
+
+---
+
+```julia
+resample(stroke, spacing) -> Stroke
+resample(ink, spacing) -> Ink
+```
+
+Resample along the arc length: points at distances `0, spacing, 2spacing, …` from the start of the stroke, plus its last point. Time, pressure and tilt are interpolated linearly. Strokes with fewer than two points or with no length are returned unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since sample indices change.
+
+Throws an `ArgumentError` unless `spacing` is positive and finite.
+
+
+---
+
+```julia
+scale(x, s)
+scale(x, sx, sy)
+```
+
+Scale a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) about the origin, by `s` on both axes or by `sx` and `sy`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+strokes(ink) -> Vector{Stroke}
+```
+
+The strokes of `ink`, in document order.
+
+
+---
+
+```julia
+translate(x, dx, dy)
+```
+
+Move a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) by `(dx, dy)`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
 
 <!-- page: Roadmap (https://inkcommons.github.io/InkCommons.jl/dev/generated/ROADMAP/) -->
 
@@ -411,6 +621,11 @@ registered nor tagged.
 
 ### Added
 
+- `Point`, `Stroke`, `TraceChannel`, `Annotation`, `TraceGroup` and `Ink`
+  types, with channel and layout checks.
+- Geometry: `boundingbox`, `translate`, `scale`, arc-length `resample` and
+  `normalize_xheight`; operations that change points clear the alignment
+  and result of the InkCommons profile annotation.
 - Package scaffold for Julia 1.10 and later: tests with TestItemRunner.jl,
   Aqua.jl and JET.jl checks, Documenter.jl documentation with a landing page,
   `llms.txt` and `llms-full.txt`.
