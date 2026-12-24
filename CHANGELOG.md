@@ -14,6 +14,10 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-24
+
+Milestone of phase 0 (not registered, not tagged).
+
 ### Added
 
 - `read(path_or_io, Ink)` and `write(path_or_io, ink)` for InkML documents of
