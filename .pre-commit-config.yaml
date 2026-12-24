@@ -10,10 +10,14 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+      # InkML fixtures are kept byte for byte (the compact editor form has
+      # no final newline).
       - id: end-of-file-fixer
+        exclude: ^test/fixtures/
       - id: mixed-line-ending
         args: [--fix=lf]
       - id: trailing-whitespace
+        exclude: ^test/fixtures/
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
