@@ -14,6 +14,10 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-25
+
+Milestone of phase 2 (not registered, not tagged).
+
 ### Added
 
 - Recognition with the native engine (the C interface `crates/capi` of the

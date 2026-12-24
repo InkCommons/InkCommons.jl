@@ -15,8 +15,8 @@ registry nor tagged. The requirement identifiers refer to
 | --- | --- | --- | --- |
 | 0.0.1 | 0 | Scaffold, ink types, geometry, InkML profile v1 read and write | Done |
 | 0.0.2 | 1 | Editor InkML files, ink metrics in pure Julia | Done |
-| 0.0.3 | 2 | Recognition through the native engine library | Next (design) |
-| 0.0.4 | 3 | Synthesis from school hands and style profiles | Design only |
+| 0.0.3 | 2 | Recognition through the native engine library | Done |
+| 0.0.4 | 3 | Synthesis from school hands and style profiles | Next (design) |
 | 0.0.5 | 4 | Gesture comparison against school hands | Design only |
 | 0.0.6 | 5 | Graphometry: style and population profiles | Design only |
 
@@ -49,20 +49,29 @@ registry nor tagged. The requirement identifiers refer to
     `docs/evaluation.md`), with parity tests against the Rust
     `inkrec score`.
 
-## 0.0.3: recognition (phase 2, design only)
+## 0.0.3: recognition (phase 2, done)
 
 - `abstract type ContentKind end` with `Auto`, `TextContent` and
-  `MathContent`.
-- `recognize(ink) = recognize(ink, Auto())`; `recognize(ink, TextContent())`,
-  `recognize(ink, MathContent())` and `recognize(ink, Auto())`, where `Auto`
-  runs page analysis, then dispatches each region and keeps unresolved
-  regions marked.
+  `MathContent` (REC-001 to REC-003).
+- `recognize(ink) = recognize(ink, Auto())`; `recognize(ink, TextContent())`
+  reads a line or word, `recognize(ink, MathContent())` a formula, and
+  `recognize(ink, Auto())` runs page analysis, then reads each text line and
+  formula and keeps drawings and unresolved strokes marked.
 - Results are `Recognition{K}` values with N-best candidates, scores and
-  stroke links.
-- The engine is the Rust C-ABI library, delivered as lazy artifacts
-  ([ADR 0001](https://github.com/InkCommons/InkCommons.jl/blob/main/docs/adr/0001-native-engine-delivery.md)).
+  1-based stroke links.
+- The engine is the C interface `crates/capi` of the recognition
+  repository (its ADR 0045), loaded from `INKCOMMONS_LIB` with a C ABI
+  version check (REC-004 to REC-006). Lazy artifacts follow once the
+  library has a release (ENG-001,
+  [ADR 0001](https://github.com/InkCommons/InkCommons.jl/blob/main/docs/adr/0001-native-engine-delivery.md));
+  until then CI builds it from a pinned recognition commit (ENG-003).
+- The published M2.9 (text) and M8.16 (maths) models are downloaded from
+  the Hub at pinned revisions, with SHA-256 checks, to a scratch space
+  (REC-007).
+- Parity with `inkrec recognize` and `inkrec math-read` on synthetic
+  fixtures (REC-008); engine tests skip without a library (REC-009).
 
-## 0.0.4: synthesis (phase 3, design only)
+## 0.0.4: synthesis (phase 3, next, design only)
 
 - `synthesize(text, hand::SchoolHand; seed)`, for instance with `Ecole()`.
 - `synthesize(text, p::StyleProfile; seed)`.
