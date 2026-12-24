@@ -241,6 +241,30 @@ untimed = Ink([Stroke([Point(0, 0), Point(1, 1)])])
 duration(untimed), speed(untimed), pressurerange(untimed)
 ```
 
+## x-height and baseline
+
+When an ink carries a `truth` annotation and the truth alignment of the
+InkCommons profile, [`xheight`](@ref) and [`baseline`](@ref) estimate its
+x-height and baseline from the body letters `a c e i m n o r s u v w x z`
+(accented forms included), as the graphometry decision of the recognition
+repository (ADR 0043) defines them. Each letter counts once, with its main
+ink range, so the dot of the i and the accents are left out. `y` points
+down, as in InkML. [`normalize_xheight`](@ref) without an x-height uses
+both estimates.
+
+```julia
+path = joinpath(pkgdir(InkCommons), "test", "fixtures", "connected-ete.inkml")
+ete = read(path, Ink)
+annotation(ete, "truth"), xheight(ete), baseline(ete)
+```
+
+```julia
+boundingbox(normalize_xheight(ete))
+```
+
+Operations that change points clear the truth alignment, as the profile
+requires, so estimate the x-height before transforming the ink.
+
 ## Error rates
 
 [`errorrates`](@ref) computes the character and word error rates (CER and
@@ -558,6 +582,15 @@ The text of the first top-level annotation of `ink` with this `type`, or `nothin
 ---
 
 ```julia
+baseline(ink) -> Union{Float64,Nothing}
+```
+
+Estimated baseline: the median bottom of the body letters (see [`xheight`](@ref)), as a `y` coordinate. `y` points down, as in InkML, so the bottom of a letter is its largest `y`. `nothing` when unavailable.
+
+
+---
+
+```julia
 boundingbox(stroke) -> BoundingBox
 boundingbox(ink) -> BoundingBox
 ```
@@ -647,6 +680,12 @@ normalize_xheight(ink, xheight; origin = (xmin, ymin))
 
 Express `ink` in x-height units: translate `origin` (by default the lower corner of the bounding box) to `(0, 0)`, then divide the coordinates by `xheight`, given in the units of the ink. Throws an `ArgumentError` unless `xheight` is positive and finite.
 
+```julia
+normalize_xheight(ink)
+```
+
+Express `ink` in x-height units with the estimated [`xheight`](@ref), with the origin at the left of the bounding box on the estimated [`baseline`](@ref). Throws an `ArgumentError` when they are unavailable.
+
 
 ---
 
@@ -735,6 +774,17 @@ wer(r::ErrorRates) -> Float64
 ```
 
 Word error rate: word edits over reference words (non-empty whitespace-separated tokens), with the same rules as [`cer`](@ref).
+
+
+---
+
+```julia
+xheight(ink) -> Union{Float64,Nothing}
+```
+
+Estimated x-height: the median vertical extent of the body letters `a c e i m n o r s u v w x z` (accented forms included) of the `truth` annotation, measured on their ink in the truth alignment of the `inkcommons-profile` annotation. Only the main ink range of each letter (the one with the most samples) counts, which leaves out the dot of the i and accents. `nothing` without truth, alignment or body letter; an alignment is cleared by operations that change points, so measure first.
+
+Throws an `ArgumentError` when the alignment points outside the ink.
 
 <!-- page: Roadmap (https://inkcommons.github.io/InkCommons.jl/dev/generated/ROADMAP/) -->
 
@@ -1016,6 +1066,8 @@ registered nor tagged.
   `Transcripts` tables and `ScoreReport`, which writes the same TSV as the
   Rust `inkrec score`, with parity tests on shared synthetic tables.
 - `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
+- `xheight` and `baseline` estimated from the body letters of the truth
+  alignment, and `normalize_xheight(ink)` with these estimates.
 
 ### Changed
 
