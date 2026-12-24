@@ -31,6 +31,8 @@ registered nor tagged.
 - `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
 - `xheight` and `baseline` estimated from the body letters of the truth
   alignment, and `normalize_xheight(ink)` with these estimates.
+- `slant`, estimated from near-vertical segments, and `deslant`, a
+  horizontal shear.
 
 ### Changed
 

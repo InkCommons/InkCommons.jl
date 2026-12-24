@@ -58,6 +58,19 @@ boundingbox(normalize_xheight(ete))
 Operations that change points clear the truth alignment, as the profile
 requires, so estimate the x-height before transforming the ink.
 
+## Slant
+
+[`slant`](@ref) estimates the slant of the writing, in radians from the
+vertical, positive when it leans right. It averages the angle of the
+near-vertical segments (within 45° of the vertical), weighted by their
+length. [`deslant`](@ref) removes a slant with a horizontal shear.
+
+```@example metrics
+θ = slant(ete)
+straight = deslant(ete; y0 = baseline(ete))
+θ, slant(straight)
+```
+
 ## Error rates
 
 [`errorrates`](@ref) computes the character and word error rates (CER and
