@@ -13,6 +13,8 @@
         ((false, "expected.tsv"), (true, "expected-per-sample.tsv"))
         io = IOBuffer()
         write(io, ScoreReport(refs, hyps; per_sample))
-        @test String(take!(io)) == read(joinpath(dir, expected), String)
+        # A Windows checkout may turn the fixture line ends into CRLF.
+        expected_text = replace(read(joinpath(dir, expected), String), "\r\n" => "\n")
+        @test String(take!(io)) == expected_text
     end
 end
