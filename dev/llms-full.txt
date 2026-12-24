@@ -461,8 +461,8 @@ registry nor tagged. The requirement identifiers refer to
 
 | Milestone | Phase | Scope | Status |
 | --- | --- | --- | --- |
-| 0.0.1 | 0 | Scaffold, ink types, geometry, InkML profile v1 read and write | In progress |
-| 0.0.2 | 1 | Ink metrics in pure Julia | Planned |
+| 0.0.1 | 0 | Scaffold, ink types, geometry, InkML profile v1 read and write | Done |
+| 0.0.2 | 1 | Ink metrics in pure Julia | Next |
 | 0.0.3 | 2 | Recognition through the native engine library | Design only |
 | 0.0.4 | 3 | Synthesis from school hands and style profiles | Design only |
 | 0.0.5 | 4 | Gesture comparison against school hands | Design only |
@@ -709,6 +709,10 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+## [0.0.1] - 2026-12-24
+
+Milestone of phase 0 (not registered, not tagged).
 
 ### Added
 
