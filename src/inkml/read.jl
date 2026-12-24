@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 InkCommons contributors
 # SPDX-License-Identifier: MIT
 
-# InkML reader for the InkCommons profile v1. It keeps everything it reads
-# and throws an InkMLError for any construct it could not keep.
+# InkML reader for the InkCommons profile v1. It keeps everything it reads:
+# modelled data as Julia values, unmodelled top-level elements as their exact
+# XML source. It throws an InkMLError for any construct it could not keep.
 
 const INKML_NS = "http://www.w3.org/2003/InkML"
 
@@ -15,22 +16,31 @@ const _NUMBER = r"^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$"
     read(io::IO, ::Type{Ink}) -> Ink
     read(path::AbstractString, ::Type{Ink}) -> Ink
 
-Read an InkML document of the InkCommons profile v1. Every physical trace
-becomes one [`Stroke`](@ref), in document order through nested trace
-groups; channels, trace identifiers, groups, annotations (with their text
-unchanged) and the capture timestamp are kept.
+Read an InkML document of the InkCommons profile v1, including the files
+of the InkCommons editor. Every physical trace becomes one
+[`Stroke`](@ref), in document order through nested trace groups; channels,
+trace identifiers, groups, annotations (with their text unchanged) and the
+capture timestamp are kept.
+
+Unmodelled top-level elements, such as `definitions` with brushes, trace
+formats and contexts, are kept as their exact XML source in
+`ink.preserved`, and unmodelled trace attributes (`contextRef`,
+`brushRef`, `timeOffset`, …) in `stroke.attributes`. A trace with a
+`contextRef` is read with the channels of that context, resolved through
+`traceFormatRef`, an inline `traceFormat` or a parent `contextRef`.
 
 Throws an [`InkMLError`](@ref) for malformed documents, profile
 inconsistencies (such as a `traceIds` table that does not match the
-traces), and constructs that cannot be kept without loss: difference or
-wildcard encodings, channels other than `X`, `Y`, `T`, `F`, `OTx` and
-`OTy`, definitions, brushes, context references, DTDs and annotation XML.
-XML comments are not kept. No external data is ever fetched.
+traces), unresolved context references, and constructs that cannot be
+kept without loss: difference or wildcard encodings, channels other than
+`X`, `Y`, `T`, `F`, `OTx` and `OTy`, a second default trace format, a
+top-level `context` with attributes, and DTDs. XML comments are not kept.
+No external data is ever fetched.
 """
 function Base.read(io::IO, ::Type{Ink})
     text = read(io, String)
     doc = try
-        XML.parse(text, XML.Node)
+        XML.parse(text, XML.FlatNode)
     catch err
         err isa InterruptException && rethrow()
         throw(InkMLError("malformed XML: " * sprint(showerror, err)))
@@ -43,9 +53,30 @@ mutable struct _ReadState
     timestamp::Union{Nothing,String}
     strokes::Vector{Stroke}
     ids::Set{String}
+    # Definitions by xml:id: trace formats and contexts.
+    formats::Dict{String,XML.FlatNode}
+    contexts_xml::Dict{String,XML.FlatNode}
+    # Resolved channels by contextRef value, and preserved XML sources.
+    contexts::Dict{String,Vector{TraceChannel}}
+    preserved::Vector{String}
 end
 
-function _read_document(doc::XML.Node)
+function _ReadState()
+    return _ReadState(
+        nothing,
+        nothing,
+        Stroke[],
+        Set{String}(),
+        Dict{String,XML.FlatNode}(),
+        Dict{String,XML.FlatNode}(),
+        Dict{String,Vector{TraceChannel}}(),
+        String[],
+    )
+end
+
+const _DEFAULT_CHANNELS = [TraceChannel("X"), TraceChannel("Y")]
+
+function _read_document(doc::XML.FlatNode)
     root = nothing
     for node in XML.children(doc)
         kind = XML.nodetype(node)
@@ -64,10 +95,14 @@ function _read_document(doc::XML.Node)
     _attribute(root, "xmlns") == INKML_NS ||
         throw(InkMLError("the ink element is not in the InkML namespace $INKML_NS"))
 
-    state = _ReadState(nothing, nothing, Stroke[], Set{String}())
+    state = _ReadState()
     annotations = Annotation[]
     layout = LayoutItem[]
-    for node in _elements(root)
+    elements = _elements(root)
+    for node in elements
+        XML.tag(node) == "definitions" && _index_definitions!(state, node)
+    end
+    for node in elements
         name = XML.tag(node)
         if name == "annotation"
             push!(annotations, _read_annotation(node))
@@ -78,13 +113,22 @@ function _read_document(doc::XML.Node)
         elseif name == "trace" || name == "traceGroup"
             push!(layout, _read_trace_or_group!(state, node))
         else
-            throw(InkMLError("unsupported element <$name>"))
+            _register_ids!(state, node)
+            push!(state.preserved, String(XML.sourcetext(node)))
         end
     end
     _check_unique_annotations(annotations)
-    channels = something(state.channels, [TraceChannel("X"), TraceChannel("Y")])
+    channels = something(state.channels, _DEFAULT_CHANNELS)
     ink = try
-        Ink(state.strokes, channels, annotations, layout, state.timestamp)
+        Ink(
+            state.strokes,
+            channels,
+            annotations,
+            layout,
+            state.timestamp,
+            state.contexts,
+            state.preserved,
+        )
     catch err
         err isa ArgumentError || rethrow()
         throw(InkMLError(err.msg))
@@ -95,17 +139,17 @@ end
 
 # ------------------------------------------------------------------ helpers
 
-_blank(node::XML.Node) = all(isspace, something(XML.value(node), ""))
+_blank(node::XML.FlatNode) = all(isspace, something(XML.value(node), ""))
 
-_attribute(node::XML.Node, key::AbstractString) = get(node, key, nothing)
+_attribute(node::XML.FlatNode, key::AbstractString) = get(node, key, nothing)
 
-function _attribute_pairs(node::XML.Node)
+function _attribute_pairs(node::XML.FlatNode)
     attrs = XML.attributes(node)
     attrs === nothing && return Pair{String,String}[]
     return Pair{String,String}[String(k) => String(v) for (k, v) in attrs]
 end
 
-function _check_attributes(node::XML.Node, allowed)
+function _check_attributes(node::XML.FlatNode, allowed)
     for (k, _) in _attribute_pairs(node)
         k in allowed || throw(InkMLError("unsupported attribute $k on <$(XML.tag(node))>"))
     end
@@ -113,8 +157,8 @@ function _check_attributes(node::XML.Node, allowed)
 end
 
 """Elements directly inside `node`; comments are skipped, other content is refused."""
-function _elements(node::XML.Node)
-    out = XML.Node[]
+function _elements(node::XML.FlatNode)
+    out = XML.FlatNode[]
     for sub in XML.children(node)
         kind = XML.nodetype(sub)
         if kind === XML.Element
@@ -130,7 +174,7 @@ function _elements(node::XML.Node)
 end
 
 """Character data of an element (text and CDATA, comments skipped)."""
-function _text(node::XML.Node)
+function _text(node::XML.FlatNode)
     io = IOBuffer()
     for sub in XML.children(node)
         kind = XML.nodetype(sub)
@@ -146,13 +190,73 @@ end
 function _register_id!(state::_ReadState, id)
     id === nothing && return nothing
     id in state.ids && throw(InkMLError("duplicate xml:id $(repr(id))"))
-    push!(state.ids, id)
+    push!(state.ids, String(id))
     return nothing
+end
+
+"""Register the xml:id of an element and of all the elements inside it."""
+function _register_ids!(state::_ReadState, node::XML.FlatNode)
+    XML.nodetype(node) === XML.Element || return nothing
+    _register_id!(state, _attribute(node, "xml:id"))
+    foreach(sub -> _register_ids!(state, sub), XML.children(node))
+    return nothing
+end
+
+# ------------------------------------------------------------ definitions
+
+"""Index the trace formats and contexts of a `definitions` element by xml:id."""
+function _index_definitions!(state::_ReadState, node::XML.FlatNode)
+    for sub in XML.children(node)
+        XML.nodetype(sub) === XML.Element || continue
+        id = _attribute(sub, "xml:id")
+        id === nothing && continue
+        XML.tag(sub) == "traceFormat" && (state.formats[String(id)] = sub)
+        XML.tag(sub) == "context" && (state.contexts_xml[String(id)] = sub)
+    end
+    return nothing
+end
+
+"""Local id of a same-document reference such as `"#ctx"`."""
+function _local_ref(ref::AbstractString)
+    startswith(ref, "#") && length(ref) > 1 || throw(
+        InkMLError("unsupported reference $(repr(ref)) (only #id within the document)")
+    )
+    return String(ref[2:end])
+end
+
+"""Channels of the context `ref`, resolved and cached by reference."""
+function _context_channels!(state::_ReadState, ref::String)
+    haskey(state.contexts, ref) && return state.contexts[ref]
+    channels = _resolve_context(state, _local_ref(ref), 0)
+    state.contexts[ref] = channels
+    return channels
+end
+
+function _resolve_context(state::_ReadState, id::String, depth::Int)
+    depth > 16 && throw(InkMLError("context references are nested too deeply"))
+    node = get(state.contexts_xml, id, nothing)
+    node === nothing && throw(InkMLError("unknown context $(repr(id))"))
+    for sub in XML.children(node)
+        if XML.nodetype(sub) === XML.Element && XML.tag(sub) == "traceFormat"
+            return _parse_format(sub)
+        end
+    end
+    format = _attribute(node, "traceFormatRef")
+    if format !== nothing
+        f = get(state.formats, _local_ref(format), nothing)
+        f === nothing && throw(InkMLError("unknown trace format $(repr(format))"))
+        return _parse_format(f)
+    end
+    _attribute(node, "inkSourceRef") === nothing ||
+        throw(InkMLError("trace formats from an ink source are not supported"))
+    parent = _attribute(node, "contextRef")
+    parent === nothing || return _resolve_context(state, _local_ref(parent), depth + 1)
+    return something(state.channels, _DEFAULT_CHANNELS)
 end
 
 # -------------------------------------------------------------- elements
 
-function _read_annotation(node::XML.Node)
+function _read_annotation(node::XML.FlatNode)
     type = _attribute(node, "type")
     type === nothing && throw(InkMLError("annotation without a type"))
     attrs = filter(p -> p.first != "type", _attribute_pairs(node))
@@ -167,7 +271,7 @@ function _check_unique_annotations(annotations::Vector{Annotation})
     return nothing
 end
 
-function _read_context!(state::_ReadState, node::XML.Node)
+function _read_context!(state::_ReadState, node::XML.FlatNode)
     _check_attributes(node, ())
     for sub in _elements(node)
         name = XML.tag(sub)
@@ -189,11 +293,17 @@ function _read_context!(state::_ReadState, node::XML.Node)
     return nothing
 end
 
-function _set_format!(state::_ReadState, node::XML.Node)
+function _set_format!(state::_ReadState, node::XML.FlatNode)
     isempty(state.strokes) ||
         throw(InkMLError("the trace format must come before the traces"))
     state.channels === nothing || throw(InkMLError("only one trace format is supported"))
     _check_attributes(node, ())
+    state.channels = _parse_format(node)
+    return nothing
+end
+
+"""Channels of a `traceFormat` element."""
+function _parse_format(node::XML.FlatNode)
     channels = TraceChannel[]
     for sub in _elements(node)
         XML.tag(sub) == "channel" ||
@@ -209,19 +319,24 @@ function _set_format!(state::_ReadState, node::XML.Node)
         err isa ArgumentError || rethrow()
         throw(InkMLError(err.msg))
     end
-    state.channels = channels
-    return nothing
+    return channels
 end
 
-function _read_trace_or_group!(state::_ReadState, node::XML.Node)
+function _read_trace_or_group!(state::_ReadState, node::XML.FlatNode)
     if XML.tag(node) == "trace"
-        _check_attributes(node, ("xml:id",))
         id = _attribute(node, "xml:id")
         _register_id!(state, id)
-        channels = something(state.channels, [TraceChannel("X"), TraceChannel("Y")])
-        state.channels = channels
+        attributes = filter(p -> p.first != "xml:id", _attribute_pairs(node))
+        ref = _attribute(node, "contextRef")
+        channels = if ref === nothing
+            state.channels = something(state.channels, _DEFAULT_CHANNELS)
+        else
+            _context_channels!(state, String(ref))
+        end
         stroke = Stroke(
-            _parse_points(_text(node), channels), id === nothing ? nothing : String(id)
+            _parse_points(_text(node), channels),
+            id === nothing ? nothing : String(id),
+            attributes,
         )
         push!(state.strokes, stroke)
         return length(state.strokes)

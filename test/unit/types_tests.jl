@@ -71,3 +71,29 @@ end
     @test c.attributes == ["type" => "decimal", "min" => "0", "max" => "1"]
     @test c == TraceChannel("F", "type" => "decimal", "min" => "0", "max" => "1")
 end
+
+@testitem "Stroke keeps unmodelled trace attributes" tags = [:unit, :types] begin
+    s = Stroke([Point(0, 0)]; id="a", attributes=["brushRef" => "#b"])
+    @test s.attributes == ["brushRef" => "#b"]
+    @test Stroke([Point(0, 0)]).attributes == Pair{String,String}[]
+    @test s != Stroke([Point(0, 0)]; id="a")
+    @test s == Stroke([Point(0, 0)]; id="a", attributes=["brushRef" => "#b"])
+end
+
+@testitem "Ink resolves the channels of referenced contexts" tags = [:unit, :types] begin
+    xy = [TraceChannel("X"), TraceChannel("Y")]
+    xyf = [TraceChannel("X"), TraceChannel("Y"), TraceChannel("F")]
+    s1 = Stroke([Point(0, 0; pressure=0.5)]; attributes=["contextRef" => "#c"])
+    s2 = Stroke([Point(1, 1)])
+    ink = Ink(
+        [s1, s2]; channels=xy, contexts=Dict("#c" => xyf), preserved=["<definitions/>"]
+    )
+    @test channels(ink, 1) == xyf
+    @test channels(ink, 2) == xy
+    @test ink.preserved == ["<definitions/>"]
+    @test Ink([s2]).contexts == Dict{String,Vector{TraceChannel}}()
+    @test Ink([s2]).preserved == String[]
+    # A reference without a resolved context, or points that do not match it.
+    @test_throws ArgumentError Ink([s1, s2]; channels=xy)
+    @test_throws ArgumentError Ink([s1, s2]; channels=xy, contexts=Dict("#c" => xy))
+end

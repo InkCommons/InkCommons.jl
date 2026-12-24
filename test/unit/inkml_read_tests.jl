@@ -115,8 +115,19 @@ end
         InkMLDocs.doc(
             """<traceFormat><channel name="X"/><channel name="Y"/><channel name="Z"/></traceFormat>""",
         ),
-        InkMLDocs.doc("""<definitions><brush xml:id="b"/></definitions>"""),
-        InkMLDocs.doc("""<trace brushRef="#b">0 0</trace>"""),
+        InkMLDocs.doc("""<trace contextRef="#missing">0 0</trace>"""),
+        InkMLDocs.doc(
+            """<definitions><context xml:id="c"/></definitions><trace contextRef="#c" timeOffset="1">0 0, 1</trace>""",
+        ),
+        InkMLDocs.doc(
+            """<definitions><context xml:id="c" traceFormatRef="#nope"/></definitions><trace contextRef="#c">0 0</trace>""",
+        ),
+        InkMLDocs.doc(
+            """<definitions><brush xml:id="b"/></definitions><trace xml:id="b">0 0</trace>""",
+        ),
+        InkMLDocs.doc(
+            """<context xml:id="c"><traceFormat><channel name="X"/><channel name="Y"/></traceFormat></context>""",
+        ),
         InkMLDocs.doc(
             """<trace>0 0</trace><traceFormat><channel name="X"/><channel name="Y"/></traceFormat>""",
         ),
@@ -133,11 +144,24 @@ end
             """<annotation type="inkcommons-profile" encoding="application/json">not json</annotation>""",
         ),
         InkMLDocs.doc("""<annotation>untyped</annotation>"""),
-        InkMLDocs.doc("""<annotationXML type="x"><a/></annotationXML>"""),
         InkMLDocs.doc("stray text"),
         """<?xml version="1.0"?><!DOCTYPE ink SYSTEM "http://example.org/ink.dtd"><ink xmlns="http://www.w3.org/2003/InkML"/>""",
     ]
     for text in bad
         @test_throws InkMLError InkMLDocs.parse(text)
     end
+end
+
+@testitem "Keep unmodelled top-level elements verbatim" tags = [:unit, :inkml] setup = [
+    InkMLDocs
+] begin
+    xml = """<annotationXML type="x"><a  b='1'>&amp;</a></annotationXML>"""
+    view = """<traceView traceDataRef="#t" from="1" to="1"/>"""
+    ink = InkMLDocs.parse(InkMLDocs.doc(xml * """<trace xml:id="t">0 0</trace>""" * view))
+    @test ink.preserved == [xml, view]
+    io = IOBuffer()
+    write(io, ink)
+    written = String(take!(io))
+    @test occursin(xml, written) && occursin(view, written)
+    @test read(IOBuffer(written), Ink) == ink
 end

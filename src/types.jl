@@ -36,24 +36,38 @@ function Point(x::Real, y::Real; t=nothing, pressure=nothing, tilt=nothing)
 end
 
 """
-    Stroke(points; id = nothing)
+    Stroke(points; id = nothing, attributes = Pair{String,String}[])
 
 An ordered sequence of [`Point`](@ref)s drawn without lifting the pen: one
-InkML `trace`. `id` is the trace's `xml:id`, if any. A stroke is indexable
-and iterable over its points.
+InkML `trace`. `id` is the trace's `xml:id`, if any. `attributes` keeps the
+other attributes of the `trace` element verbatim and in order, such as
+`contextRef`, `brushRef` or `timeOffset`. A stroke is indexable and
+iterable over its points.
 """
 struct Stroke <: AbstractVector{Point}
     points::Vector{Point}
     id::Union{Nothing,String}
+    attributes::Vector{Pair{String,String}}
 end
 
-Stroke(points::AbstractVector{Point}; id=nothing) = Stroke(collect(Point, points), id)
+function Stroke(points::AbstractVector{Point}; id=nothing, attributes=Pair{String,String}[])
+    attrs = Pair{String,String}[String(k) => String(v) for (k, v) in attributes]
+    return Stroke(collect(Point, points), id === nothing ? nothing : String(id), attrs)
+end
+
+"""The `contextRef` attribute of a stroke, or `nothing`."""
+function _context_ref(s::Stroke)
+    i = findfirst(p -> p.first == "contextRef", s.attributes)
+    return i === nothing ? nothing : s.attributes[i].second
+end
 
 Base.size(s::Stroke) = size(s.points)
 Base.getindex(s::Stroke, i::Int) = s.points[i]
 Base.IndexStyle(::Type{Stroke}) = IndexLinear()
-Base.:(==)(a::Stroke, b::Stroke) = a.id == b.id && a.points == b.points
-Base.hash(s::Stroke, h::UInt) = hash(s.points, hash(s.id, hash(:Stroke, h)))
+function Base.:(==)(a::Stroke, b::Stroke)
+    return a.id == b.id && a.attributes == b.attributes && a.points == b.points
+end
+Base.hash(s::Stroke, h::UInt) = hash((s.points, s.id, s.attributes), hash(:Stroke, h))
 
 """
     TraceChannel(name, attributes::Pair...)
@@ -137,19 +151,28 @@ end
 const LayoutItem = Union{Int,TraceGroup}
 
 """
-    Ink(strokes; channels, annotations = Annotation[], layout, timestamp = nothing)
+    Ink(strokes; channels, annotations = Annotation[], layout, timestamp = nothing,
+        contexts = Dict{String,Vector{TraceChannel}}(), preserved = String[])
 
-An ink sample: [`Stroke`](@ref)s in document order, the trace
-[`TraceChannel`](@ref)s they share, the top-level [`Annotation`](@ref)s, and the
+An ink sample: [`Stroke`](@ref)s in document order, the default trace
+[`TraceChannel`](@ref)s, the top-level [`Annotation`](@ref)s, and the
 `layout` of strokes and [`TraceGroup`](@ref)s. `timestamp` is the
 `timeString` of the capture start, if any.
 
+A stroke with a `contextRef` attribute uses the channels that `contexts`
+gives for that reference (as written, for instance `"#ctx"`); other strokes
+use `channels`. `preserved` holds the exact XML source of top-level
+elements that are not modelled, such as `definitions`, written back
+verbatim. See [`channels`](@ref) for the channels of one stroke.
+
 `channels` defaults to `X` and `Y` plus the optional channels present in
-the first point. `layout` defaults to the stroke indices `1:n` without
-groups. An `Ink` is indexable and iterable over its strokes.
+the first point of a stroke without context. `layout` defaults to the
+stroke indices `1:n` without groups. An `Ink` is indexable and iterable
+over its strokes.
 
 Throws an `ArgumentError` if a point does not carry exactly the channels of
-the ink, or if `layout` does not list every stroke once, in order.
+its stroke, if a context reference has no channels in `contexts`, or if
+`layout` does not list every stroke once, in order.
 """
 struct Ink
     strokes::Vector{Stroke}
@@ -157,12 +180,15 @@ struct Ink
     annotations::Vector{Annotation}
     layout::Vector{LayoutItem}
     timestamp::Union{Nothing,String}
+    contexts::Dict{String,Vector{TraceChannel}}
+    preserved::Vector{String}
 
-    function Ink(strokes, channels, annotations, layout, timestamp)
+    function Ink(strokes, channels, annotations, layout, timestamp, contexts, preserved)
         _check_channels(channels)
-        _check_points(strokes, channels)
+        foreach(_check_channels, values(contexts))
+        _check_points(strokes, channels, contexts)
         _check_layout(layout, length(strokes))
-        return new(strokes, channels, annotations, layout, timestamp)
+        return new(strokes, channels, annotations, layout, timestamp, contexts, preserved)
     end
 end
 
@@ -172,6 +198,8 @@ function Ink(
     annotations=Annotation[],
     layout=collect(LayoutItem, eachindex(strokes)),
     timestamp=nothing,
+    contexts=Dict{String,Vector{TraceChannel}}(),
+    preserved=String[],
 )
     return Ink(
         collect(Stroke, strokes),
@@ -179,21 +207,19 @@ function Ink(
         collect(Annotation, annotations),
         collect(LayoutItem, layout),
         timestamp === nothing ? nothing : String(timestamp),
+        Dict{String,Vector{TraceChannel}}(
+            String(k) => collect(TraceChannel, v) for (k, v) in contexts
+        ),
+        collect(String, preserved),
     )
 end
 
-function Base.:(==)(a::Ink, b::Ink)
-    return a.strokes == b.strokes &&
-           a.channels == b.channels &&
-           a.annotations == b.annotations &&
-           a.layout == b.layout &&
-           a.timestamp == b.timestamp
-end
-function Base.hash(i::Ink, h::UInt)
-    return hash(
-        (i.strokes, i.channels, i.annotations, i.layout, i.timestamp), hash(:Ink, h)
-    )
-end
+const _INK_FIELDS = (
+    :strokes, :channels, :annotations, :layout, :timestamp, :contexts, :preserved
+)
+
+Base.:(==)(a::Ink, b::Ink) = all(f -> getfield(a, f) == getfield(b, f), _INK_FIELDS)
+Base.hash(i::Ink, h::UInt) = hash(map(f -> getfield(i, f), _INK_FIELDS), hash(:Ink, h))
 
 Base.length(ink::Ink) = length(ink.strokes)
 Base.getindex(ink::Ink, i) = ink.strokes[i]
@@ -211,10 +237,23 @@ strokes(ink::Ink) = ink.strokes
 
 """
     channels(ink) -> Vector{TraceChannel}
+    channels(ink, i) -> Vector{TraceChannel}
 
-The trace channels of `ink`, in the order of its trace format.
+The default trace channels of `ink`, in the order of its trace format, or
+the channels of its `i`-th stroke, which depend on the stroke's context.
 """
 channels(ink::Ink) = ink.channels
+function channels(ink::Ink, i::Integer)
+    return _stroke_channels(ink.strokes[i], ink.channels, ink.contexts)
+end
+
+function _stroke_channels(s::Stroke, default, contexts)
+    ref = _context_ref(s)
+    ref === nothing && return default
+    haskey(contexts, ref) ||
+        throw(ArgumentError("no channels for the context $(repr(ref))"))
+    return contexts[ref]
+end
 
 """
     annotation(ink, type) -> Union{String,Nothing}
@@ -227,9 +266,17 @@ function annotation(ink::Ink, type::AbstractString)
     return i === nothing ? nothing : ink.annotations[i].text
 end
 
-"""Same `Ink` with other strokes and annotations; channels, layout and timestamp kept."""
+"""Same `Ink` with other strokes and annotations; everything else kept."""
 function _with(ink::Ink; strokes=ink.strokes, annotations=ink.annotations)
-    return Ink(strokes, ink.channels, annotations, ink.layout, ink.timestamp)
+    return Ink(
+        strokes,
+        ink.channels,
+        annotations,
+        ink.layout,
+        ink.timestamp,
+        ink.contexts,
+        ink.preserved,
+    )
 end
 
 # ---------------------------------------------------------------- validation
@@ -238,7 +285,7 @@ const _OPTIONAL_CHANNELS = ("T", "F", "OTx", "OTy")
 
 """Default channels: X and Y, then those present in the first point."""
 function default_channels(strokes::AbstractVector{Stroke})
-    i = findfirst(!isempty, strokes)
+    i = findfirst(s -> !isempty(s) && _context_ref(s) === nothing, strokes)
     p = i === nothing ? Point(0, 0) : first(strokes[i])
     names = ["X", "Y"]
     p.t === nothing || push!(names, "T")
@@ -261,18 +308,20 @@ function _check_channels(channels::Vector{TraceChannel})
     return nothing
 end
 
-function _check_points(strokes::Vector{Stroke}, channels::Vector{TraceChannel})
-    names = Set(c.name for c in channels)
-    has_t, has_f, has_tilt = "T" in names, "F" in names, "OTx" in names
-    for (i, s) in pairs(strokes), (j, p) in pairs(s.points)
-        if (p.t !== nothing) != has_t ||
-            (p.pressure !== nothing) != has_f ||
-            (p.tilt !== nothing) != has_tilt
-            throw(
-                ArgumentError(
-                    "point $j of stroke $i does not match the channels $(sort!(collect(names)))",
-                ),
-            )
+function _check_points(strokes::Vector{Stroke}, channels, contexts)
+    for (i, s) in pairs(strokes)
+        names = Set(c.name for c in _stroke_channels(s, channels, contexts))
+        has_t, has_f, has_tilt = "T" in names, "F" in names, "OTx" in names
+        for (j, p) in pairs(s.points)
+            if (p.t !== nothing) != has_t ||
+                (p.pressure !== nothing) != has_f ||
+                (p.tilt !== nothing) != has_tilt
+                throw(
+                    ArgumentError(
+                        "point $j of stroke $i does not match the channels $(sort!(collect(names)))",
+                    ),
+                )
+            end
         end
     end
     return nothing

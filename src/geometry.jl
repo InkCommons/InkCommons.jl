@@ -59,7 +59,7 @@ scale(x::Union{Point,Stroke,Ink}, s::Real) = scale(x, s, s)
 
 # Strokes and inks map the point operations over their points (open to new
 # point operations without changes here).
-_map_points(f, s::Stroke) = Stroke(map(f, s.points), s.id)
+_map_points(f, s::Stroke) = Stroke(map(f, s.points), s.id, s.attributes)
 function _map_strokes(f, ink::Ink)
     return _with(
         ink; strokes=map(f, ink.strokes), annotations=_invalidate_alignment(ink.annotations)
@@ -120,7 +120,7 @@ function resample(s::Stroke, spacing::Real)
         k += 1
     end
     push!(out, last(pts))
-    return Stroke(out, s.id)
+    return Stroke(out, s.id, s.attributes)
 end
 
 function resample(ink::Ink, spacing::Real)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 InkCommons contributors
+SPDX-License-Identifier: MIT
+
+Synthetic InkML in the layout written by the InkCommons editor
+(inkcommons-core src/editor/draw/inkml.ts, inkElement and toInkml, commit 937159a).
+Full form, several trace formats and a time session: explicit contexts.
+-->
+<ink xmlns="http://www.w3.org/2003/InkML"><definitions><brush xml:id="pwo-brush-1"><brushProperty name="color" value="#000000"/><brushProperty name="width" value="2.5"/></brush><timestamp xml:id="pwo-session-3"/><traceFormat xml:id="pwo-XYFTOTxOTy"><channel name="X" type="decimal"/><channel name="Y" type="decimal"/><channel name="F" type="decimal" min="0" max="1"/><channel name="T" type="integer" units="ms"/><channel name="OTx" type="decimal" units="deg"/><channel name="OTy" type="decimal" units="deg"/></traceFormat><traceFormat xml:id="pwo-XY"><channel name="X" type="decimal"/><channel name="Y" type="decimal"/></traceFormat><context xml:id="pwo-XYFTOTxOTy-session-3" traceFormatRef="#pwo-XYFTOTxOTy" timestampRef="#pwo-session-3"/><context xml:id="pwo-XY-context" traceFormatRef="#pwo-XY"/></definitions><trace contextRef="#pwo-XYFTOTxOTy-session-3" timeOffset="1250" brushRef="#pwo-brush-1">10 20 0.5 0 12.5 -3, 11 22 0.6 16 12 -2.5, 13 25 0.62 33 11.75 -2</trace><trace contextRef="#pwo-XY-context" brushRef="#pwo-brush-1">50 60, 55 65</trace><trace contextRef="#pwo-XYFTOTxOTy-session-3" timeOffset="1900" brushRef="#pwo-brush-1">70 20 0.3 0 10 0</trace></ink>

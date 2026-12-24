@@ -9,10 +9,14 @@
 
 Write `ink` as an InkML document of the InkCommons profile v1 and return the
 number of bytes written. Every stroke, point value, channel, trace
-identifier, trace group, annotation and the capture timestamp are written,
-so that `read(io, Ink)` gives back an equal
-`Ink`. Numbers use plain decimal notation that reads back as the same
-`Float64`.
+identifier, trace attribute, trace group, annotation, preserved element
+(verbatim) and the capture timestamp are written, so that `read(io, Ink)`
+gives back an equal `Ink`. Numbers use plain decimal notation that reads
+back as the same `Float64`; values of `type="integer"` channels are
+rounded to the nearest integer (they only differ after resampling).
+
+The layout is normalised: the context with the default trace format first,
+then the annotations, the preserved elements and the traces.
 
 Throws an `ArgumentError` for a non-finite coordinate or channel value.
 """
@@ -23,6 +27,9 @@ function Base.write(io::IO, ink::Ink)
     _write_context(out, ink)
     for a in ink.annotations
         _write_annotation(out, a, 1)
+    end
+    for xml in ink.preserved
+        println(out, "  ", xml)
     end
     for item in ink.layout
         _write_item(out, ink, item, 1)
@@ -75,8 +82,9 @@ function _write_item(io::IO, ink::Ink, i::Int, level::Int)
     _indent(io, level)
     print(io, "<trace")
     s.id === nothing || print(io, " xml:id=\"", _escape_attribute(s.id), "\"")
+    _write_attributes(io, s.attributes)
     print(io, ">")
-    _write_points(io, s, ink.channels)
+    _write_points(io, s, channels(ink, i))
     println(io, "</trace>")
     return nothing
 end
@@ -102,7 +110,7 @@ function _write_points(io::IO, s::Stroke, channels::Vector{TraceChannel})
         k > 1 && print(io, ", ")
         for (j, c) in enumerate(channels)
             j > 1 && print(io, " ")
-            print(io, _decimal(_channel_value(p, c.name)))
+            print(io, _format_value(_channel_value(p, c.name), c))
         end
     end
     return nothing
@@ -115,6 +123,12 @@ function _channel_value(p::Point, name::String)
     name == "F" && return something(p.pressure)
     name == "OTx" && return something(p.tilt)[1]
     return something(p.tilt)[2]
+end
+
+"""Value text for a channel: rounded to an integer for `type="integer"` channels."""
+function _format_value(v::Float64, c::TraceChannel)
+    integer = any(p -> p == ("type" => "integer"), c.attributes)
+    return _decimal(integer && isfinite(v) ? round(v) : v)
 end
 
 """

@@ -57,12 +57,16 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | XML-002 | Must | 0.0.1 | When writing an ink with `write(path_or_io, ink)`, the package shall write every stroke, point value, channel, trace identifier, trace group and annotation, so that reading the result gives an equal ink. |
 | XML-003 | Must | 0.0.1 | The package shall keep the text of every top-level annotation, including unknown types and the `inkcommons-profile` JSON, unchanged. |
 | XML-004 | Must | 0.0.1 | If the profile `traceIds` table is not empty and does not match the trace identifiers, then the package shall throw an `InkMLError`. |
-| XML-005 | Must | 0.0.1 | If a document uses a construct the package cannot preserve (difference encodings, unknown channels, unknown elements), then the package shall throw an `InkMLError` instead of dropping data. |
+| XML-005 | Must | 0.0.1 | If a document uses a construct the package cannot preserve (difference encodings, unknown channels, unresolved context references), then the package shall throw an `InkMLError` instead of dropping data. |
 | XML-006 | Must | 0.0.1 | If two traces share an `xml:id`, then the package shall throw an `InkMLError`. |
 | XML-007 | Should | 0.0.1 | The package shall keep the optional capture `timestamp` of the context. |
 | XML-008 | Should | 0.0.1 | The package shall write numbers in plain decimal notation that reads back as the same `Float64`. |
 | XML-009 | Won't | 0.0.1 | The package will not validate full W3C InkML. |
 | XML-010 | Must | 0.0.1 | The package shall never fetch external data referenced by a document. |
+| XML-011 | Must | 0.0.2 | When reading a document written by the InkCommons editor, the package shall read every trace, including traces with `contextRef`, `brushRef` and `timeOffset`. |
+| XML-012 | Must | 0.0.2 | The package shall keep unmodelled top-level elements (such as `definitions`) as their exact XML source and unmodelled trace attributes verbatim, and shall write them back. |
+| XML-013 | Must | 0.0.2 | When a trace has a `contextRef`, the package shall read it with the channels of that context, resolved through `traceFormatRef`, an inline `traceFormat` or a parent `contextRef`. |
+| XML-014 | Should | 0.0.2 | When writing a value of a `type="integer"` channel, the package shall round it to the nearest integer. |
 
 ## Metrics (MET)
 

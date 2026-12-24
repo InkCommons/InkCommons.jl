@@ -14,6 +14,22 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- Lossless reading and writing of the InkML files of the InkCommons editor:
+  unmodelled top-level elements such as `definitions` are kept verbatim in
+  `ink.preserved`, unmodelled trace attributes (`contextRef`, `brushRef`,
+  `timeOffset`) in `stroke.attributes`, and traces with a `contextRef` are
+  read with the channels of their context (`channels(ink, i)`).
+
+### Changed
+
+- `Ink` has the new fields `contexts` and `preserved`, and `Stroke` the new
+  field `attributes`.
+- Values of `type="integer"` channels are written rounded to integers.
+- `definitions`, `brush`, `annotationXML` and trace references are no
+  longer refused.
+
 ## [0.0.1] - 2026-12-24
 
 Milestone of phase 0 (not registered, not tagged).

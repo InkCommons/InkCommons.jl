@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 InkCommons contributors
+SPDX-License-Identifier: MIT
+
+Synthetic InkML in the layout written by the InkCommons editor
+(inkcommons-core src/editor/draw/inkml.ts, inkElement and toInkml, commit 937159a).
+Full form, one trace format: no explicit contexts.
+-->
+<ink xmlns="http://www.w3.org/2003/InkML"><definitions><brush xml:id="pwo-brush-1"><brushProperty name="color" value="#000000"/><brushProperty name="width" value="2.5"/></brush><brush xml:id="pwo-brush-2"><brushProperty name="color" value="#1e66f5"/><brushProperty name="width" value="4"/><brushProperty name="transparency" value="128"/></brush></definitions><traceFormat><channel name="X" type="decimal"/><channel name="Y" type="decimal"/><channel name="F" type="decimal" min="0" max="1"/></traceFormat><trace brushRef="#pwo-brush-1">10 20 0.5, 12.5 21.25 0.55, 15 23 0.6</trace><trace brushRef="#pwo-brush-2">30 20 0.4, 31 25.5 0.45</trace><trace brushRef="#pwo-brush-1">40.01 19.99 0.3</trace></ink>
