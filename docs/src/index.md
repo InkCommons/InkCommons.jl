@@ -22,7 +22,7 @@ features:
   - icon: 📄
     title: Lossless InkML
     details: Read and write the InkCommons InkML profile v1 without dropping a trace.
-    link: /getting-started/
+    link: /inkml/
   - icon: 📐
     title: Geometry
     details: Bounding boxes, resampling, translation, scaling and x-height units.

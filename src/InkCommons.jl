@@ -14,6 +14,7 @@ dependency. See the documentation for the roadmap of later phases
 module InkCommons
 
 using JSON: JSON
+using XML: XML
 
 export Point, Stroke, TraceChannel, Annotation, TraceGroup, Ink
 export strokes, channels, annotation
@@ -23,5 +24,7 @@ export InkMLError
 include("types.jl")
 include("profile.jl")
 include("geometry.jl")
+include("inkml/read.jl")
+include("inkml/write.jl")
 
 end # module InkCommons

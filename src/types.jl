@@ -108,30 +108,30 @@ function Base.hash(a::Annotation, h::UInt)
 end
 
 """
-    TraceGroup(id, children; annotations = Annotation[])
+    TraceGroup(id, members; annotations = Annotation[])
 
-An InkML `traceGroup`. `children` lists, in document order, stroke indices
+An InkML `traceGroup`. `members` lists, in document order, stroke indices
 (`Int`, into the strokes of the [`Ink`](@ref)) and nested trace groups.
 `id` is the group's `xml:id`, or `nothing`.
 """
 struct TraceGroup
     id::Union{Nothing,String}
-    children::Vector{Union{Int,TraceGroup}}
+    members::Vector{Union{Int,TraceGroup}}
     annotations::Vector{Annotation}
 end
 
-function TraceGroup(id, children::AbstractVector; annotations=Annotation[])
-    kids = Union{Int,TraceGroup}[c for c in children]
+function TraceGroup(id, members::AbstractVector; annotations=Annotation[])
+    items = Union{Int,TraceGroup}[c for c in members]
     return TraceGroup(
-        id === nothing ? nothing : String(id), kids, collect(Annotation, annotations)
+        id === nothing ? nothing : String(id), items, collect(Annotation, annotations)
     )
 end
 
 function Base.:(==)(a::TraceGroup, b::TraceGroup)
-    return a.id == b.id && a.children == b.children && a.annotations == b.annotations
+    return a.id == b.id && a.members == b.members && a.annotations == b.annotations
 end
 function Base.hash(g::TraceGroup, h::UInt)
-    return hash((g.id, g.children, g.annotations), hash(:TraceGroup, h))
+    return hash((g.id, g.members, g.annotations), hash(:TraceGroup, h))
 end
 
 const LayoutItem = Union{Int,TraceGroup}
@@ -280,7 +280,7 @@ end
 
 function _collect_indices!(acc::Vector{Int}, items)
     for item in items
-        item isa Int ? push!(acc, item) : _collect_indices!(acc, item.children)
+        item isa Int ? push!(acc, item) : _collect_indices!(acc, item.members)
     end
     return acc
 end

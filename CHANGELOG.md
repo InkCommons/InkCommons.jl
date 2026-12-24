@@ -16,6 +16,10 @@ registered nor tagged.
 
 ### Added
 
+- `read(path_or_io, Ink)` and `write(path_or_io, ink)` for InkML documents of
+  the InkCommons profile v1, with a lossless round trip of traces, point
+  values, channels, trace groups, annotations and the capture timestamp,
+  profile checks, and `InkMLError` for constructs that cannot be kept.
 - `Point`, `Stroke`, `TraceChannel`, `Annotation`, `TraceGroup` and `Ink`
   types, with channel and layout checks.
 - Geometry: `boundingbox`, `translate`, `scale`, arc-length `resample` and
