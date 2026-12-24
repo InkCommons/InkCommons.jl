@@ -834,8 +834,8 @@ registry nor tagged. The requirement identifiers refer to
 | Milestone | Phase | Scope | Status |
 | --- | --- | --- | --- |
 | 0.0.1 | 0 | Scaffold, ink types, geometry, InkML profile v1 read and write | Done |
-| 0.0.2 | 1 | Ink metrics in pure Julia | Next |
-| 0.0.3 | 2 | Recognition through the native engine library | Design only |
+| 0.0.2 | 1 | Editor InkML files, ink metrics in pure Julia | Done |
+| 0.0.3 | 2 | Recognition through the native engine library | Next (design) |
 | 0.0.4 | 3 | Synthesis from school hands and style profiles | Design only |
 | 0.0.5 | 4 | Gesture comparison against school hands | Design only |
 | 0.0.6 | 5 | Graphometry: style and population profiles | Design only |
@@ -853,18 +853,21 @@ registry nor tagged. The requirement identifiers refer to
   the InkCommons profile v1, with a lossless round trip of every trace and
   point channel.
 
-## 0.0.2: metrics (phase 1)
+## 0.0.2: editor files and metrics (phase 1)
 
-Pure-Julia measurements on `Ink`, with no binary dependency:
-
-- stroke statistics: path length, duration, pen-down speed, sampling rate,
-  pressure range and point counts;
-- x-height and baseline estimation from the truth alignment of the profile,
-  so that `normalize_xheight` can run without a given x-height;
-- slant estimation and de-slanting;
-- the strict and lenient character and word error rates of the evaluation
-  protocol (InkCommons recognition ADR 0004), computed from texts so that
-  later phases can score recognition results.
+- Lossless reading and writing of the InkML files of the InkCommons editor
+  (`definitions`, brushes, contexts, `contextRef`, `brushRef`,
+  `timeOffset`): unmodelled elements and attributes are kept verbatim.
+- Pure-Julia measurements on `Ink`, with no binary dependency:
+  - stroke statistics: `pathlength`, pen-down `duration`, `speed`,
+    `samplingrate` and `pressurerange`;
+  - `xheight` and `baseline` estimated from the truth alignment of the
+    profile, so that `normalize_xheight(ink)` runs without a given x-height;
+  - `slant` estimation and `deslant`;
+  - the strict, lenient and separator character and word error rates of
+    the evaluation protocol (recognition ADR 0004 and
+    `docs/evaluation.md`), with parity tests against the Rust
+    `inkrec score`.
 
 ## 0.0.3: recognition (phase 2, design only)
 
@@ -1085,6 +1088,10 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+## [0.0.2] - 2026-12-24
+
+Milestone of phase 1 (not registered, not tagged).
 
 ### Added
 
