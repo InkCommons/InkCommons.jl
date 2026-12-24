@@ -1,0 +1,20 @@
+# InkCommons.jl
+
+> Julia entry point to the InkCommons ink and gesture tools.
+
+## Documentation
+
+- [Home](https://inkcommons.github.io/InkCommons.jl/dev/)
+- [Getting started](https://inkcommons.github.io/InkCommons.jl/dev/getting-started/)
+- [API design](https://inkcommons.github.io/InkCommons.jl/dev/design/)
+- [Privacy](https://inkcommons.github.io/InkCommons.jl/dev/privacy/)
+- [Reference](https://inkcommons.github.io/InkCommons.jl/dev/api/)
+- [Roadmap](https://inkcommons.github.io/InkCommons.jl/dev/generated/ROADMAP/)
+- [Requirements](https://inkcommons.github.io/InkCommons.jl/dev/generated/requirements/)
+- [0001 · Deliver the native engine as lazy artifacts from GitHub releases](https://inkcommons.github.io/InkCommons.jl/dev/generated/adr/0001-native-engine-delivery/)
+- [Changelog](https://inkcommons.github.io/InkCommons.jl/dev/generated/CHANGELOG/)
+- [Contributing](https://inkcommons.github.io/InkCommons.jl/dev/generated/CONTRIBUTING/)
+
+## Optional
+
+- [Full documentation](https://inkcommons.github.io/InkCommons.jl/dev/llms-full.txt)
