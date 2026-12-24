@@ -21,6 +21,9 @@ registered nor tagged.
   `ink.preserved`, unmodelled trace attributes (`contextRef`, `brushRef`,
   `timeOffset`) in `stroke.attributes`, and traces with a `contextRef` are
   read with the channels of their context (`channels(ink, i)`).
+- Stroke statistics for strokes and inks: `pathlength`, pen-down
+  `duration`, `speed`, `samplingrate` and `pressurerange`; unavailable
+  measures are `nothing`.
 
 ### Changed
 
