@@ -14,6 +14,34 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- Recognition with the native engine (the C interface `crates/capi` of the
+  recognition repository, loaded from `INKCOMMONS_LIB` with a C ABI version
+  check): `recognize(ink, TextContent())` for lines and words,
+  `recognize(ink, MathContent())` for formulas and `recognize(ink)` /
+  `recognize(ink, Auto())`, which analyses the page, reads each text line
+  and formula and keeps drawings and unresolved strokes marked.
+- `Recognition{K}` results with N-best candidates, scores and 1-based
+  stroke links (`StrokeRange`): `TextCandidate` with word and character
+  spans, `MathCandidate` with LaTeX, MathML, symbols, alternatives and
+  layout relations; `candidates`, `best`, `regions`, `drawings` and
+  `unresolved`.
+- `Engine`, `AbstractEngine`, `EngineError`, `default_engine` and
+  `engine_available`. The default engine downloads the published models
+  M2.9 (text) and M8.16 (maths) from the Hub at pinned revisions, with
+  SHA-256 checks, to a scratch space (`download_models`, `TEXT_MODEL`,
+  `MATH_MODEL`). No ink leaves the machine.
+- Parity tests against the Rust command line (`inkrec recognize`,
+  `inkrec math-read`) on synthetic fixtures, and a CI job that builds the
+  engine library from a pinned recognition commit. Without a library the
+  engine tests are skipped.
+
+### Changed
+
+- The privacy page now describes the model download, the only network
+  access of the package.
+
 ## [0.0.2] - 2026-12-24
 
 Milestone of phase 1 (not registered, not tagged).

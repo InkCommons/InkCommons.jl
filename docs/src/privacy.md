@@ -9,9 +9,12 @@ Handwriting is personal data: a style profile can identify its writer. The
 graphometry functions (milestone 0.0.6) follow these rules, and the
 rest of the package already follows the first one.
 
-- **Local only.** The package never accesses the network. It never uploads
-  ink, profiles or results, and it never fetches data referenced by an
-  InkML document.
+- **Local only.** The package never uploads ink, profiles or results, and
+  it never fetches data referenced by an InkML document. Recognition runs
+  on the machine. Its only network access is the download of the published
+  model files from the Hugging Face Hub, at pinned revisions with SHA-256
+  checks, on first use (see [Recognition](recognition.md)); no ink, text
+  or result is sent with it.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path

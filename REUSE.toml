@@ -31,3 +31,17 @@ path = "test/fixtures/scoring/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 InkCommons contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Recognition parity outputs of inkrec: JSON and TSV cannot carry a comment.
+path = "test/fixtures/recognition/expected/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Result examples copied from inkcommons-recognition schema/examples.
+path = "test/fixtures/recognition/*.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Sébastien Celles"
+SPDX-License-Identifier = "MIT"

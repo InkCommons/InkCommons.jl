@@ -21,7 +21,7 @@ ink = read("sample.inkml", Ink)
 write("copy.inkml", ink)
 ```
 
-## Recognition (0.0.3)
+## Recognition (0.0.3, implemented)
 
 ```julia
 abstract type ContentKind end
@@ -43,6 +43,10 @@ found for it. Regions whose kind cannot be resolved stay in the result,
 marked as unresolved, with their strokes.
 
 The engine is a native library ([ADR 0001](generated/adr/0001-native-engine-delivery.md)).
+Recognition code talks to it only through `InkCommons.request(engine,
+call, request)` on an `AbstractEngine`, so tests and other back ends can
+stand in for the native `Engine`. See [Recognition](recognition.md) for the
+implemented API.
 
 ## Synthesis (0.0.4)
 

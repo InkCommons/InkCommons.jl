@@ -12,5 +12,5 @@ InkCommons
 ```@autodocs
 Modules = [InkCommons]
 Private = false
-Order = [:type, :function]
+Order = [:type, :function, :constant]
 ```

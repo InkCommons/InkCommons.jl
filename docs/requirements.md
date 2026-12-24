@@ -86,6 +86,11 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | REC-003 | Must | 0.0.3 | The package shall return a `Recognition{K}` with N-best candidates, scores and stroke links. |
 | REC-004 | Must | 0.0.3 | Where the `INKCOMMONS_LIB` environment variable is set, the package shall load the engine library from that path instead of the artifact. |
 | REC-005 | Must | 0.0.3 | If no engine library is available for the platform, then the package shall throw an error naming `INKCOMMONS_LIB`. |
+| REC-006 | Must | 0.0.3 | When the engine library is loaded, the package shall check its C ABI version and refuse an incompatible library. |
+| REC-007 | Must | 0.0.3 | When the default engine is first used, the package shall download only the published public models, at pinned Hub revisions, to a scratch space, and refuse any file whose SHA-256 differs. |
+| REC-008 | Must | 0.0.3 | The package shall give the same candidates, scores and stroke links as the Rust command line built from the same commit, on the synthetic parity fixtures. |
+| REC-009 | Must | 0.0.3 | While no engine library is available, the engine tests shall be skipped and the other tests shall pass. |
+| REC-010 | Won't | 0.0.3 | The package will not send ink, texts or results over the network. |
 
 ## Synthesis and gesture comparison (SYN, GES)
 
@@ -111,5 +116,6 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| ENG-001 | Must | 0.0.3 | The engine library shall be delivered as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
+| ENG-001 | Must | Later | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
 | ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |
+| ENG-003 | Must | 0.0.3 | Until the engine library has a release, CI shall build it from a pinned commit of the recognition repository and run the engine tests with it. |

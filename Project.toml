@@ -1,15 +1,23 @@
 name = "InkCommons"
 uuid = "28afed7c-f781-4367-9591-538613a9f2db"
-authors = ["InkCommons contributors"]
 version = "0.0.2"
+authors = ["InkCommons contributors"]
 
 [deps]
+Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+Scratch = "6c6a2e73-6563-6170-7368-637461726353"
 XML = "72c71f33-b9b6-44de-8c94-c961784809e2"
 
 [compat]
+Downloads = "1"
 JSON = "1"
+Libdl = "1"
 Printf = "1"
+SHA = "0.7, 1"
+Scratch = "1.2"
 XML = "0.4.10"
 julia = "1.10"

@@ -58,3 +58,15 @@ native code, for instance on platforms without a prebuilt library.
   arrives (0.0.3).
 - A Yggdrasil recipe stays possible later, once the C ABI is stable; this
   ADR would then be superseded.
+
+## Status in 0.0.3
+
+- The library is `crates/capi` of the recognition repository (its ADR
+  0045): C ABI version 1, JSON requests and replies. Its workflow builds the
+  five targets and uploads them as workflow artifacts; its release job is
+  not enabled yet, so no release exists.
+- Until then, points 3 and 4 wait: `INKCOMMONS_LIB` (point 5) is the only
+  way to load the library, and the engine CI job of this repository builds
+  it from a pinned recognition commit. The lazy artifact entries are added
+  once a release exists.
+- Point 7 is implemented: an incompatible library is refused at load time.

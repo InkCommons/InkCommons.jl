@@ -43,6 +43,7 @@ const PAGES = [
     "Getting started" => "getting-started.md",
     "InkML" => "inkml.md",
     "Metrics" => "metrics.md",
+    "Recognition" => "recognition.md",
     "API design" => "design.md",
     "Privacy" => "privacy.md",
     "Reference" => "api.md",
