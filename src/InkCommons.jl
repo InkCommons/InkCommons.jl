@@ -13,4 +13,15 @@ dependency. See the documentation for the roadmap of later phases
 """
 module InkCommons
 
+using JSON: JSON
+
+export Point, Stroke, TraceChannel, Annotation, TraceGroup, Ink
+export strokes, channels, annotation
+export BoundingBox, boundingbox, translate, scale, resample, normalize_xheight
+export InkMLError
+
+include("types.jl")
+include("profile.jl")
+include("geometry.jl")
+
 end # module InkCommons

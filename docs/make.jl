@@ -53,6 +53,8 @@ const PAGES = [
     ],
 ]
 
+DocMeta.setdocmeta!(InkCommons, :DocTestSetup, :(using InkCommons); recursive=true)
+
 makedocs(;
     modules=[InkCommons],
     sitename="InkCommons.jl",

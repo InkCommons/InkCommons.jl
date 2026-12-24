@@ -16,6 +16,11 @@ registered nor tagged.
 
 ### Added
 
+- `Point`, `Stroke`, `TraceChannel`, `Annotation`, `TraceGroup` and `Ink`
+  types, with channel and layout checks.
+- Geometry: `boundingbox`, `translate`, `scale`, arc-length `resample` and
+  `normalize_xheight`; operations that change points clear the alignment
+  and result of the InkCommons profile annotation.
 - Package scaffold for Julia 1.10 and later: tests with TestItemRunner.jl,
   Aqua.jl and JET.jl checks, Documenter.jl documentation with a landing page,
   `llms.txt` and `llms-full.txt`.
