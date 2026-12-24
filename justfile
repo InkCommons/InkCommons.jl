@@ -59,3 +59,11 @@ parity inkrec:
     cd test/fixtures/scoring && {{inkrec}} score refs.tsv hyps.tsv --per-sample > expected-per-sample.tsv
     git diff --exit-code -- test/fixtures/scoring
     julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["parity"])'
+
+# Regenerate the recognition parity fixtures with `inkrec` built at the
+# recognition commit of the engine CI job, then run the engine tests with
+# the C interface library `lib` of the same build
+parity-recognition inkrec lib:
+    julia +{{current}} --project=. scripts/recognition_parity.jl {{inkrec}}
+    git diff --exit-code -- test/fixtures/recognition
+    INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'

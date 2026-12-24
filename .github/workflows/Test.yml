@@ -56,3 +56,50 @@ jobs:
         run: |
           julia --project=test/jet -e 'using Pkg; Pkg.instantiate()'
           julia --project=test/jet test/jet/runjet.jl
+
+  engine:
+    # Recognition against the native engine: build the C interface library
+    # (crates/capi) and the inkrec command line of inkcommons-recognition at
+    # a pinned commit, check that the parity fixtures equal what inkrec
+    # prints now, then run the engine tests with INKCOMMONS_LIB. Replaced by
+    # lazy artifacts once the library has a release (ADR 0001).
+    name: Engine - Julia ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1.10", "1.13"]
+    env:
+      RECOGNITION_COMMIT: f8dac2a99b0221fe40720cda683d319a4fe95ba0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: InkCommons/inkcommons-recognition
+          ref: ${{ env.RECOGNITION_COMMIT }}
+          path: recognition
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: recognition -> target
+      - name: Build the engine library and inkrec
+        working-directory: recognition
+        run: cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v3
+      - uses: actions/cache@v6
+        with:
+          path: ~/.julia/scratchspaces/28afed7c-f781-4367-9591-538613a9f2db/models
+          key: models-${{ hashFiles('src/recognition/models.jl') }}
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Parity fixtures equal the current inkrec output
+        run: |
+          julia --project=. scripts/recognition_parity.jl recognition/target/release/inkrec
+          git diff --exit-code -- test/fixtures/recognition
+      - name: Engine tests
+        env:
+          INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so
+        run: julia --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'
