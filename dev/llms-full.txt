@@ -265,6 +265,19 @@ boundingbox(normalize_xheight(ete))
 Operations that change points clear the truth alignment, as the profile
 requires, so estimate the x-height before transforming the ink.
 
+## Slant
+
+[`slant`](@ref) estimates the slant of the writing, in radians from the
+vertical, positive when it leans right. It averages the angle of the
+near-vertical segments (within 45° of the vertical), weighted by their
+length. [`deslant`](@ref) removes a slant with a horizontal shear.
+
+```julia
+θ = slant(ete)
+straight = deslant(ete; y0 = baseline(ete))
+θ, slant(straight)
+```
+
 ## Error rates
 
 [`errorrates`](@ref) computes the character and word error rates (CER and
@@ -620,6 +633,16 @@ The default trace channels of `ink`, in the order of its trace format, or the ch
 ---
 
 ```julia
+deslant(stroke, angle; y0 = 0)
+deslant(ink, angle = slant(ink); y0 = 0)
+```
+
+Remove a slant of `angle` radians (see [`slant`](@ref)) with a horizontal shear `x' = x + (y - y0) tan(angle)`: points on the line `y = y0` do not move. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change. Throws an `ArgumentError` when the slant of an ink is unavailable.
+
+
+---
+
+```julia
 duration(stroke) -> Union{Float64,Nothing}
 duration(ink) -> Union{Float64,Nothing}
 ```
@@ -737,6 +760,18 @@ scale(x, sx, sy)
 ```
 
 Scale a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) about the origin, by `s` on both axes or by `sx` and `sy`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+slant(stroke) -> Union{Float64,Nothing}
+slant(ink) -> Union{Float64,Nothing}
+```
+
+Estimated slant, in radians from the vertical, positive when the writing leans right (tops to the right; `y` points down, as in InkML). It is the mean angle of the near-vertical segments between consecutive points (within 45° of the vertical, whatever the direction of writing), weighted by their length. `nothing` without such a segment.
+
+See [`deslant`](@ref).
 
 
 ---
@@ -1068,6 +1103,8 @@ registered nor tagged.
 - `just parity INKREC` and tag filtering in `Pkg.test(; test_args)`.
 - `xheight` and `baseline` estimated from the body letters of the truth
   alignment, and `normalize_xheight(ink)` with these estimates.
+- `slant`, estimated from near-vertical segments, and `deslant`, a
+  horizontal shear.
 
 ### Changed
 
