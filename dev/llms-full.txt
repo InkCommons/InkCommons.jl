@@ -314,6 +314,124 @@ The test suite checks this output against the Rust scorer on shared
 synthetic tables (`test/fixtures/scoring`), byte for byte; `just parity
 INKREC` regenerates them with a built `inkrec`.
 
+<!-- page: Recognition (https://inkcommons.github.io/InkCommons.jl/dev/recognition/) -->
+
+# Recognition
+
+[`recognize`](@ref) reads ink locally with the InkCommons engine: the same
+Rust code that runs in the browser, called through its C interface
+(`crates/capi` in the recognition repository). The ink never leaves the
+machine.
+
+```julia
+using InkCommons
+
+ink = read("word.inkml", Ink)
+
+r = recognize(ink, TextContent(); language = "fr")
+best(r).text                       # "été"
+[(c.text, c.score) for c in candidates(r)]
+
+m = recognize(read("formula.inkml", Ink), MathContent())
+best(m).latex                      # "x ^ { 2 } + 1"
+
+page = recognize(read("page.inkml", Ink))   # same as recognize(ink, Auto())
+for region in regions(page)
+    println(region)                # Recognition{TextContent}(...) or Recognition{MathContent}(...)
+end
+unresolved(page), drawings(page)   # strokes left unread
+```
+
+## Content kinds
+
+| Call | Reads | Result |
+| --- | --- | --- |
+| `recognize(ink, TextContent())` | every stroke as one line or word | `Recognition{TextContent}` with [`TextCandidate`](@ref)s |
+| `recognize(ink, MathContent())` | every stroke as one formula | `Recognition{MathContent}` with [`MathCandidate`](@ref)s |
+| `recognize(ink, Auto())`, `recognize(ink)` | a page: analysis, then each region | `Recognition{Auto}` with `regions`, `drawings` and `unresolved` |
+
+`Auto` analyses the page without a model (text lines, words, formulas,
+drawings), reads each text line as `TextContent` and each formula as
+`MathContent`, and keeps drawings and the strokes it cannot place marked,
+unread. Text lines come first, top to bottom, then formulas.
+
+## Results and stroke links
+
+A [`Recognition{K}`](@ref Recognition) holds N-best candidates, best first,
+each with a score in `[0, 1]` that is comparable within one result only.
+Stroke links are [`StrokeRange`](@ref)s: a 1-based stroke index into
+`strokes(ink)` of the ink passed to `recognize` and a range of 1-based
+sample indices, also for the regions of a page.
+
+- Text candidates carry [`TextSpan`](@ref)s for words and characters.
+- Formula candidates carry canonical LaTeX, Presentation MathML, their
+  [`MathSymbol`](@ref)s with alternatives and stroke links, and the layout
+  [`MathRelation`](@ref)s between symbols.
+
+The engine follows the recognition result v1 and maths result v1 contracts
+of the recognition repository; this package only converts indices to
+1-based ranges.
+
+## Settings
+
+Text keywords: `language` (selects the French or English LM), `candidates`,
+`markorder` (`:off`, `:strokes`, `:split`), `output` (`:auto`, `:text`,
+`:number`, `:alphanumeric`, `:inline_math`), `greedy`, `beamwidth`,
+`lmorder`, `lmweight`, `wordbonus` and `charbonus`. Maths keywords:
+`candidates` (1 to 16) and `prior` (`false` reads without the LaTeX prior).
+Unset keywords take the defaults of the model cards: beam 4, LM order 4,
+weight 0.35, word bonus 1.5 and character bonus 1.0 for text, the LaTeX
+prior at weight 0.25 for formulas.
+
+## Engine library
+
+The engine is a native library. Until it is published as a release and
+delivered as lazy artifacts ([ADR 0001](generated/adr/0001-native-engine-delivery.md)),
+point the `INKCOMMONS_LIB` environment variable at a local build:
+
+```sh
+git clone https://github.com/InkCommons/inkcommons-recognition
+cd inkcommons-recognition
+cargo build --locked --release -p inkcommons-capi
+export INKCOMMONS_LIB=$PWD/target/release/libinkcommons.so   # .dylib on macOS, inkcommons.dll on Windows
+```
+
+The package checks the C ABI version of the library when it loads it. Without
+a library, recognition throws an error that names `INKCOMMONS_LIB`;
+[`engine_available`](@ref) tells whether one can be loaded. The rest of the
+package never loads it.
+
+## Models
+
+The first call of [`default_engine`](@ref), and so of `recognize` without
+an `engine` keyword, downloads the published public models from the
+Hugging Face Hub (`InkCommons/inkcommons-recognition-preview`) into a
+scratch space of the package, then checks the SHA-256 of every file:
+
+| Bundle | Hub tag | Commit | Files |
+| --- | --- | --- | --- |
+| [`TEXT_MODEL`](@ref) | `m2.9-preview` | `de5948a` | line model, alphabet, French, English and maths LMs |
+| [`MATH_MODEL`](@ref) | `m8.16-math-preview` | `ca8fee6` | pair and context models, alphabets, LaTeX prior |
+
+Both models are MIT research previews trained on synthetic ink (and, for
+the maths model, the ink of one consenting writer); see their model cards in
+the recognition repository. Review every reading against the ink.
+[`download_models`](@ref) fetches a bundle explicitly, for example to
+prepare an offline machine, and [`Engine`](@ref) loads other model files.
+
+## Parity with the Rust command line
+
+The integration tests read synthetic ink with `recognize` and with the Rust
+command line built from the same commit (`inkrec recognize` for text,
+`inkrec math-read` for formulas) and require the same candidates, scores
+and, for formulas, the same symbols, relations and stroke links. CI builds
+the library and `inkrec` from a pinned commit of the recognition
+repository; locally:
+
+```sh
+just parity-recognition path/to/inkrec path/to/libinkcommons.so
+```
+
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
 # API design
@@ -334,7 +452,7 @@ ink = read("sample.inkml", Ink)
 write("copy.inkml", ink)
 ```
 
-## Recognition (0.0.3)
+## Recognition (0.0.3, implemented)
 
 ```julia
 abstract type ContentKind end
@@ -356,6 +474,10 @@ found for it. Regions whose kind cannot be resolved stay in the result,
 marked as unresolved, with their strokes.
 
 The engine is a native library ([ADR 0001](generated/adr/0001-native-engine-delivery.md)).
+Recognition code talks to it only through `InkCommons.request(engine,
+call, request)` on an `AbstractEngine`, so tests and other back ends can
+stand in for the native `Engine`. See [Recognition](recognition.md) for the
+implemented API.
 
 ## Synthesis (0.0.4)
 
@@ -399,9 +521,12 @@ Handwriting is personal data: a style profile can identify its writer. The
 graphometry functions (milestone 0.0.6) follow these rules, and the
 rest of the package already follows the first one.
 
-- **Local only.** The package never accesses the network. It never uploads
-  ink, profiles or results, and it never fetches data referenced by an
-  InkML document.
+- **Local only.** The package never uploads ink, profiles or results, and
+  it never fetches data referenced by an InkML document. Recognition runs
+  on the machine. Its only network access is the download of the published
+  model files from the Hugging Face Hub, at pinned revisions with SHA-256
+  checks, on first use (see [Recognition](recognition.md)); no ink, text
+  or result is sent with it.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path
@@ -429,7 +554,16 @@ InkCommons
 
 Julia entry point to the InkCommons ink and gesture tools.
 
-The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, and geometric operations. It has no binary dependency. See the documentation for the roadmap of later phases (metrics, recognition, synthesis, gesture comparison and graphometry).
+The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition runs in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of later phases (synthesis, gesture comparison and graphometry).
+
+
+---
+
+```julia
+AbstractEngine
+```
+
+A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page`, with requests and replies as dictionaries of the JSON of the C interface.
 
 
 ---
@@ -444,10 +578,46 @@ An InkML `annotation` element: its `type` attribute, its text, and its other att
 ---
 
 ```julia
+Auto() <: ContentKind
+```
+
+Analyse the page into text lines, formulas and drawings, then read each region with its own kind. Drawings and unresolved strokes stay in the result, unread.
+
+
+---
+
+```julia
 BoundingBox(xmin, ymin, xmax, ymax)
 ```
 
 Axis-aligned bounding box, in the units of the ink.
+
+
+---
+
+```julia
+ContentKind
+```
+
+What to read in ink. [`recognize`](@ref) dispatches on it: [`TextContent`](@ref) reads a line or a word, [`MathContent`](@ref) reads one formula and [`Auto`](@ref) analyses a page first.
+
+
+---
+
+```julia
+Engine(; text=nothing, math=nothing)
+```
+
+A native engine with the model files named by `text` and `math`, two dictionaries in the format of the C interface (see the recognition page of the documentation). [`default_engine`](@ref) loads the published models. Engines are immutable and can be shared across tasks and threads.
+
+
+---
+
+```julia
+EngineError(status, message)
+```
+
+A request the native engine refused or could not complete. `status` is the status code of the C interface.
 
 
 ---
@@ -496,6 +666,69 @@ Lenient normalisation, applied to the strict text: Unicode lowercase, NFD and re
 ---
 
 ```julia
+ModelBundle
+```
+
+A set of model files on the Hub at a pinned `revision` (a commit), each with its SHA-256. [`TEXT_MODEL`](@ref) and [`MATH_MODEL`](@ref) are the published ones.
+
+
+---
+
+```julia
+MathCandidate
+```
+
+One reading of a formula: canonical `latex` and Presentation `mathml`, a `score` in `[0, 1]`, the `symbols` with their stroke links, their layout `relations`, and the `unassigned` stroke ranges.
+
+
+---
+
+```julia
+MathContent() <: ContentKind
+```
+
+Read every stroke as one formula.
+
+
+---
+
+```julia
+MathRelation
+```
+
+A layout relation between two symbols of a [`MathCandidate`](@ref), by 1-based symbol index: `relation` is one of `:right`, `:superscript`, `:subscript`, `:above`, `:below` or `:inside`.
+
+
+---
+
+```julia
+MathSymbol
+```
+
+One symbol of a formula reading: its LaTeX `label`, `score`, stroke ranges `ink` and ranked `alternatives` (label => score).
+
+
+---
+
+```julia
+ModelBundle
+```
+
+A set of model files on the Hub at a pinned `revision` (a commit), each with its SHA-256. [`TEXT_MODEL`](@ref) and [`MATH_MODEL`](@ref) are the published ones.
+
+
+---
+
+```julia
+ModelId(id, version)
+```
+
+Identity of the model that produced a reading.
+
+
+---
+
+```julia
 Point(x, y; t = nothing, pressure = nothing, tilt = nothing)
 ```
 
@@ -507,6 +740,25 @@ One ink sample: coordinates `x` and `y`, and the optional time `t`, `pressure` a
 julia> Point(1, 2; t = 10, pressure = 0.5)
 Point(1.0, 2.0, 10.0, 0.5, nothing)
 ```
+
+
+---
+
+```julia
+Recognition{K<:ContentKind}
+```
+
+The result of [`recognize`](@ref) for content kind `K`.
+
+  * `strokes`: the strokes read, as 1-based indices in `strokes(ink)`.
+  * `candidates`: the N-best readings, best first: [`TextCandidate`](@ref)s for `TextContent`, [`MathCandidate`](@ref)s for `MathContent`, none for `Auto`.
+  * `model`: the [`ModelId`](@ref), or `nothing` for `Auto`.
+  * `language`: the BCP 47 decoding language of text, `""` otherwise.
+  * `vocabulary`: the maths vocabulary of formulas, `""` otherwise.
+  * `regions`: for `Auto`, one `Recognition{TextContent}` per text line (top to bottom), then one `Recognition{MathContent}` per formula.
+  * `drawings` and `unresolved`: for `Auto`, the strokes left unread.
+
+Every stroke link refers to the strokes of the ink passed to `recognize`.
 
 
 ---
@@ -543,6 +795,51 @@ Stroke(points; id = nothing, attributes = Pair{String,String}[])
 ```
 
 An ordered sequence of [`Point`](@ref)s drawn without lifting the pen: one InkML `trace`. `id` is the trace's `xml:id`, if any. `attributes` keeps the other attributes of the `trace` element verbatim and in order, such as `contextRef`, `brushRef` or `timeOffset`. A stroke is indexable and iterable over its points.
+
+
+---
+
+```julia
+StrokeRange(stroke, points)
+```
+
+A stroke link: the samples `points` (a range of 1-based sample indices) of stroke number `stroke` (1-based, in `strokes(ink)` order) of the ink that was read.
+
+
+---
+
+```julia
+ModelBundle
+```
+
+A set of model files on the Hub at a pinned `revision` (a commit), each with its SHA-256. [`TEXT_MODEL`](@ref) and [`MATH_MODEL`](@ref) are the published ones.
+
+
+---
+
+```julia
+TextCandidate
+```
+
+One reading of text: `text`, a `score` in `[0, 1]` comparable within one result only, and `spans` linking words and characters to the ink (empty when no alignment is available).
+
+
+---
+
+```julia
+TextContent() <: ContentKind
+```
+
+Read every stroke as one line or word of text.
+
+
+---
+
+```julia
+TextSpan(kind, chars, ink)
+```
+
+Links the characters `chars` (1-based indices of Unicode characters in the candidate text) to stroke ranges. `kind` is `:word` or `:character`.
 
 
 ---
@@ -604,11 +901,29 @@ Estimated baseline: the median bottom of the body letters (see [`xheight`](@ref)
 ---
 
 ```julia
+best(r::Recognition)
+```
+
+The best reading of `r`, or `nothing` if there is none.
+
+
+---
+
+```julia
 boundingbox(stroke) -> BoundingBox
 boundingbox(ink) -> BoundingBox
 ```
 
 Smallest axis-aligned box containing every point. Empty strokes are ignored in an ink. Throws an `ArgumentError` when there is no point at all.
+
+
+---
+
+```julia
+candidates(r::Recognition)
+```
+
+The N-best readings of `r`, best first.
 
 
 ---
@@ -633,6 +948,15 @@ The default trace channels of `ink`, in the order of its trace format, or the ch
 ---
 
 ```julia
+default_engine() -> Engine
+```
+
+The engine with the published models, [`TEXT_MODEL`](@ref) and [`MATH_MODEL`](@ref), created on first use. The first call downloads the model files (about 12 MB) if they are not in the scratch space yet.
+
+
+---
+
+```julia
 deslant(stroke, angle; y0 = 0)
 deslant(ink, angle = slant(ink); y0 = 0)
 ```
@@ -643,11 +967,38 @@ Remove a slant of `angle` radians (see [`slant`](@ref)) with a horizontal shear 
 ---
 
 ```julia
+download_models(bundle::ModelBundle; directory=model_directory(bundle)) -> String
+```
+
+Download the files of `bundle` from the Hub at its pinned revision into `directory`, unless they are already there, and check the SHA-256 of every file. Returns `directory`. A file with another checksum is replaced; a download with another checksum is an error and is not kept. Only model files are downloaded: no ink or result is sent.
+
+
+---
+
+```julia
+drawings(r::Recognition{Auto})
+```
+
+Strokes grouped as drawings by page analysis. They are not read.
+
+
+---
+
+```julia
 duration(stroke) -> Union{Float64,Nothing}
 duration(ink) -> Union{Float64,Nothing}
 ```
 
 Pen-down time: last time minus first time of a stroke, summed over the strokes of an ink, in the units of the `T` channel (usually milliseconds). Pen-up time between strokes is not counted, so the result does not depend on how strokes share a clock. `nothing` without a `T` channel or points.
+
+
+---
+
+```julia
+engine_available() -> Bool
+```
+
+Whether a native engine library can be loaded, without loading any model.
 
 
 ---
@@ -733,6 +1084,30 @@ Smallest and largest pressure (`F` channel). `nothing` without pressure.
 ---
 
 ```julia
+recognize(ink::Ink, kind::ContentKind=Auto(); engine=default_engine(), kwargs...)
+```
+
+Read `ink` locally with the native engine and return a [`Recognition{K}`](@ref Recognition) for `kind`:
+
+  * `recognize(ink, TextContent())` reads every stroke as one line or word. Keywords: `language` (BCP 47 tag, selects the LM; `"fr"` by default), `candidates` (5 by default), `markorder` (`:off`, `:strokes` or `:split`, `:strokes` by default), `output` (`:auto`, `:text`, `:number`, `:alphanumeric` or `:inline_math`), `greedy`, `beamwidth`, `lmorder`, `lmweight`, `wordbonus` and `charbonus`. Unset keywords take the defaults of the engine, those of the model card: beam 4, LM order 4, weight 0.35, word bonus 1.5 and character bonus 1.0.
+  * `recognize(ink, MathContent())` reads every stroke as one formula, with the LaTeX prior of the model card. Keywords: `candidates` (1 to 16, 5 by default) and `prior` (`false` reads without the prior).
+  * `recognize(ink)` and `recognize(ink, Auto())` analyse the page, read each text line as `TextContent` and each formula as `MathContent`, and keep drawings and unresolved strokes marked. They accept the keywords of both.
+
+Strokes without points are kept in the stroke indices but carry no samples. The ink is never sent anywhere. The first call of the default engine downloads the published models; see [`default_engine`](@ref). Throws an error naming `INKCOMMONS_LIB` when no engine library is available, and an [`EngineError`](@ref) when the engine refuses a request.
+
+
+---
+
+```julia
+regions(r::Recognition{Auto})
+```
+
+The text and formula readings of a page, text lines first.
+
+
+---
+
+```julia
 resample(stroke, spacing) -> Stroke
 resample(ink, spacing) -> Ink
 ```
@@ -800,6 +1175,15 @@ translate(x, dx, dy)
 ```
 
 Move a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) by `(dx, dy)`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+unresolved(r::Recognition{Auto})
+```
+
+Strokes that page analysis could not place in a text line, formula or drawing.
 
 
 ---
@@ -990,6 +1374,11 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | REC-003 | Must | 0.0.3 | The package shall return a `Recognition{K}` with N-best candidates, scores and stroke links. |
 | REC-004 | Must | 0.0.3 | Where the `INKCOMMONS_LIB` environment variable is set, the package shall load the engine library from that path instead of the artifact. |
 | REC-005 | Must | 0.0.3 | If no engine library is available for the platform, then the package shall throw an error naming `INKCOMMONS_LIB`. |
+| REC-006 | Must | 0.0.3 | When the engine library is loaded, the package shall check its C ABI version and refuse an incompatible library. |
+| REC-007 | Must | 0.0.3 | When the default engine is first used, the package shall download only the published public models, at pinned Hub revisions, to a scratch space, and refuse any file whose SHA-256 differs. |
+| REC-008 | Must | 0.0.3 | The package shall give the same candidates, scores and stroke links as the Rust command line built from the same commit, on the synthetic parity fixtures. |
+| REC-009 | Must | 0.0.3 | While no engine library is available, the engine tests shall be skipped and the other tests shall pass. |
+| REC-010 | Won't | 0.0.3 | The package will not send ink, texts or results over the network. |
 
 ## Synthesis and gesture comparison (SYN, GES)
 
@@ -1015,8 +1404,9 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| ENG-001 | Must | 0.0.3 | The engine library shall be delivered as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
+| ENG-001 | Must | Later | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
 | ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |
+| ENG-003 | Must | 0.0.3 | Until the engine library has a release, CI shall build it from a pinned commit of the recognition repository and run the engine tests with it. |
 
 <!-- page: 0001 · Deliver the native engine as lazy artifacts from GitHub releases (https://inkcommons.github.io/InkCommons.jl/dev/generated/adr/0001-native-engine-delivery/) -->
 
@@ -1076,6 +1466,18 @@ native code, for instance on platforms without a prebuilt library.
 - A Yggdrasil recipe stays possible later, once the C ABI is stable; this
   ADR would then be superseded.
 
+## Status in 0.0.3
+
+- The library is `crates/capi` of the recognition repository (its ADR
+  0045): C ABI version 1, JSON requests and replies. Its workflow builds the
+  five targets and uploads them as workflow artifacts; its release job is
+  not enabled yet, so no release exists.
+- Until then, points 3 and 4 wait: `INKCOMMONS_LIB` (point 5) is the only
+  way to load the library, and the engine CI job of this repository builds
+  it from a pinned recognition commit. The lazy artifact entries are added
+  once a release exists.
+- Point 7 is implemented: an incompatible library is refused at load time.
+
 <!-- page: Changelog (https://inkcommons.github.io/InkCommons.jl/dev/generated/CHANGELOG/) -->
 
 # Changelog
@@ -1088,6 +1490,34 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+### Added
+
+- Recognition with the native engine (the C interface `crates/capi` of the
+  recognition repository, loaded from `INKCOMMONS_LIB` with a C ABI version
+  check): `recognize(ink, TextContent())` for lines and words,
+  `recognize(ink, MathContent())` for formulas and `recognize(ink)` /
+  `recognize(ink, Auto())`, which analyses the page, reads each text line
+  and formula and keeps drawings and unresolved strokes marked.
+- `Recognition{K}` results with N-best candidates, scores and 1-based
+  stroke links (`StrokeRange`): `TextCandidate` with word and character
+  spans, `MathCandidate` with LaTeX, MathML, symbols, alternatives and
+  layout relations; `candidates`, `best`, `regions`, `drawings` and
+  `unresolved`.
+- `Engine`, `AbstractEngine`, `EngineError`, `default_engine` and
+  `engine_available`. The default engine downloads the published models
+  M2.9 (text) and M8.16 (maths) from the Hub at pinned revisions, with
+  SHA-256 checks, to a scratch space (`download_models`, `TEXT_MODEL`,
+  `MATH_MODEL`). No ink leaves the machine.
+- Parity tests against the Rust command line (`inkrec recognize`,
+  `inkrec math-read`) on synthetic fixtures, and a CI job that builds the
+  engine library from a pinned recognition commit. Without a library the
+  engine tests are skipped.
+
+### Changed
+
+- The privacy page now describes the model download, the only network
+  access of the package.
 
 ## [0.0.2] - 2026-12-24
 

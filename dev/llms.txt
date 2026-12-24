@@ -8,6 +8,7 @@
 - [Getting started](https://inkcommons.github.io/InkCommons.jl/dev/getting-started/)
 - [InkML](https://inkcommons.github.io/InkCommons.jl/dev/inkml/)
 - [Metrics](https://inkcommons.github.io/InkCommons.jl/dev/metrics/)
+- [Recognition](https://inkcommons.github.io/InkCommons.jl/dev/recognition/)
 - [API design](https://inkcommons.github.io/InkCommons.jl/dev/design/)
 - [Privacy](https://inkcommons.github.io/InkCommons.jl/dev/privacy/)
 - [Reference](https://inkcommons.github.io/InkCommons.jl/dev/api/)
