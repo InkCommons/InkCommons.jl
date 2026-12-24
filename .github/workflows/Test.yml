@@ -29,8 +29,8 @@ jobs:
         version: ["1.10", "1.13", "nightly"]
         os: [ubuntu-latest]
         include:
-          - version: "1.13"
-            os: macos-latest
+          # macOS is left out: hosted macOS arm64 runners were not assigned
+          # (see upstream-bugs.md).
           - version: "1.13"
             os: windows-latest
     steps:
