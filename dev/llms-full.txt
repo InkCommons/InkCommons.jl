@@ -432,6 +432,106 @@ repository; locally:
 just parity-recognition path/to/inkrec path/to/libinkcommons.so
 ```
 
+<!-- page: Synthesis (https://inkcommons.github.io/InkCommons.jl/dev/synthesis/) -->
+
+# Synthesis
+
+[`synthesize`](@ref) writes a text in a handwriting model of the InkCommons
+cursive engine and returns the ink, with the truth of every letter. It runs
+locally in the native engine library (`crates/capi` of the recognition
+repository) and needs no model file and no network access.
+
+```julia
+using InkCommons
+
+ink = synthesize("bonjour", Ecole(); seed = 7)
+annotation(ink, "truth")           # "bonjour"
+truthspans(ink)                    # the ink of every letter
+write("bonjour.inkml", ink)        # InkCommons InkML profile v1
+
+# Any length: the text is wrapped into lines.
+page = synthesize(read("dictation.txt", String), Traditionnelle(); seed = 1)
+```
+
+The same text, hand, seed and settings always give the same ink, on every
+platform the engine runs on.
+
+## Hands
+
+Each hand of the engine is a type. [`enginename`](@ref) gives the name the
+engine uses, which is also written in the `hand` annotation;
+[`schoolhand`](@ref) finds a hand by that name and [`SCHOOL_HANDS`](@ref)
+lists them all.
+
+| Type | Engine name | Model |
+| --- | --- | --- |
+| [`Connected`](@ref) | `connected` | The default joined hand of the engine. |
+| [`Everyday`](@ref) | `everyday` | Contemporary writing. |
+| [`Anglaise`](@ref) | `anglaise` | Slanted pointed-pen hand after 19th-century plates. |
+| [`Ronde`](@ref) | `ronde` | Upright broad-nib round hand after 18th-century plates. |
+| [`Manuscript`](@ref) | `manuscript` | Compact calligraphic hand. |
+| [`Ecole`](@ref) | `ecole` | Current French school cursive. |
+| [`Anglaise1900`](@ref) | `anglaise-1900` | Slanted school cursive, about 1880 to 1950. |
+| [`Traditionnelle`](@ref) | `traditionnelle` | Upright school models, 1965 to 1990. |
+| [`Ecriture2013A`](@ref) | `eduscol-2013-a` | Approximation of model A of the 2013 national guide. |
+| [`Ecriture2013B`](@ref) | `eduscol-2013-b` | Approximation of model B of the 2013 national guide. |
+
+The last five are the school models of the engine: they follow a school
+stroke order, with pen lifts and the marks (dots, accents, crossings)
+written where that model writes them. All the hands are synthetic
+interpretations of the engine, not official models.
+
+## Text of any length
+
+The engine writes at most 128 characters in one call. `synthesize` accepts
+any text and wraps it into lines first, as the style preview of the
+recognition repository does:
+
+- newlines are kept, blank lines included, and trailing blank lines are
+  dropped;
+- words are wrapped at `linewidth` characters (60 by default, at most 128);
+- a word longer than a line gets a line of its own and is cut every 128
+  characters.
+
+Line `i` (from 0) is written with the seed `seed + i`. Lines are stacked
+`linespacing` x-heights apart (4 by default, from 1.5 to 12; the x-height is
+measured on the first line), and each line starts 600 ms after the previous
+one ends.
+
+## The result
+
+The result is an [`Ink`](@ref) of the InkCommons InkML profile v1, read from
+the document the engine exports:
+
+- the `truth` annotation holds the lines joined by `"\n"`; the `hand`,
+  `seed`, `language` (`"fr"` by default) and `source` annotations describe
+  the synthesis;
+- the strokes follow the hand's stroke order; a stroke ends at every pen
+  lift, and each line starts a new stroke;
+- the `inkcommons-profile` annotation aligns every letter with its ink.
+  [`truthspans`](@ref) returns it as [`TextSpan`](@ref)s with 1-based
+  characters and [`StrokeRange`](@ref)s. Spaces and line ends have no ink.
+
+`write(path, ink)` saves the document; `read(path, Ink)` gives back the same
+ink. A geometric change (see [InkML](inkml.md)) clears the alignment, as the
+profile requires.
+
+The engine refuses a character it cannot write, and a text with nothing to
+write, with an [`EngineError`](@ref) naming the line.
+
+## Engine library
+
+Synthesis uses the same library as [Recognition](recognition.md), named by
+`INKCOMMONS_LIB`, without loading any model. It needs a build of
+`inkcommons-capi` that has `inkcommons_synthesize`, added to C ABI version 1
+by recognition PR #360 (its ADR 0046). An older library is still loaded for
+recognition, and `synthesize` reports that it predates synthesis.
+
+`synthesize` talks to the library through
+`InkCommons.request(engine, :synthesize, request)`, like recognition; the
+`engine` keyword (by default [`NativeSynthesizer`](@ref)) lets tests stand
+in for it.
+
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
 # API design
@@ -479,17 +579,57 @@ call, request)` on an `AbstractEngine`, so tests and other back ends can
 stand in for the native `Engine`. See [Recognition](recognition.md) for the
 implemented API.
 
-## Synthesis (0.0.4)
+## Synthesis (0.0.4, implemented for school hands)
 
 ```julia
 abstract type SchoolHand end
-struct Ecole <: SchoolHand end
+struct Ecole <: SchoolHand end              # one type per hand of the engine
 
-synthesize(text, hand::SchoolHand; seed)    # -> Ink
-synthesize(text, p::StyleProfile; seed)     # -> Ink
+synthesize(text, hand::SchoolHand; seed)    # -> Ink, 0.0.4
+synthesize(text, p::StyleProfile; seed)     # -> Ink, 0.0.6
 ```
 
-The same text, hand and seed always give the same ink.
+The same text, hand and seed always give the same ink. Both methods share
+the line wrapping, the stacking of lines and the result: an `Ink` of the
+InkML profile v1 with per-letter truth spans. See
+[Synthesis](synthesis.md) for the implemented API.
+
+### Style profiles (designed in 0.0.4, implemented in 0.0.6)
+
+A `StyleProfile` is one document of the `inkcommons-style-profile` format,
+version 1 (`schema/style-profile.v1.json` of the recognition repository),
+written by the graphometry crate: style measures in x-height units, with
+letter shapes and joins when enough ink was aligned.
+
+```julia
+struct StyleProfile
+    scope::Symbol                # :individual (one writer) or :population
+    catalogue::String            # measure catalogue, "inkcommons-graphometry-measures/1"
+    created::String              # month only, "2026-12"
+    classification::Symbol       # privacy.classification: :personal or :aggregate
+    publishable::Bool            # privacy.publishable
+    document::Dict{String,Any}   # the whole validated object, kept losslessly
+end
+
+read(path, StyleProfile)         # validated against the schema
+write(path, p::StyleProfile)     # the same object back, with the safeguards of Privacy
+measures(p); letters(p); joins(p)
+synthesize(text, p::StyleProfile; seed)
+```
+
+- The type keeps the whole JSON object, so reading and writing a profile
+  loses nothing, and the fields above are the ones the package itself acts
+  on. Accessors read the rest (`measures`, `letters`, `joins`).
+- `synthesize(text, p)` sends the profile to `inkcommons_synthesize` in
+  place of `hand` (`{"profile": {...}}`). The C interface fits the cursive
+  settings with `inkcommons_graphometry::engine::fit` and writes each line
+  with the fitted settings and `seed + i`. Wrapping, stacking, export and
+  determinism are those of the school hands, and the `hand` annotation
+  names the profile instead of a hand.
+- A profile of `:individual` scope describes one writer, so the ink made
+  from it is personal data. It stays in memory unless the caller writes
+  it. Ink to publish or share comes only from a population profile marked
+  `publishable`, as the graphometry crate requires.
 
 ## Gesture comparison (0.0.5)
 
@@ -526,7 +666,7 @@ rest of the package already follows the first one.
   on the machine. Its only network access is the download of the published
   model files from the Hugging Face Hub, at pinned revisions with SHA-256
   checks, on first use (see [Recognition](recognition.md)); no ink, text
-  or result is sent with it.
+  or result is sent with it. Synthesis needs no model and no network.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path
@@ -554,7 +694,7 @@ InkCommons
 
 Julia entry point to the InkCommons ink and gesture tools.
 
-The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition runs in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of later phases (synthesis, gesture comparison and graphometry).
+The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition and synthesis run in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of later phases (gesture comparison and graphometry).
 
 
 ---
@@ -563,7 +703,25 @@ The pure-Julia core holds the ink types, the InkML reader and writer for the Ink
 AbstractEngine
 ```
 
-A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page`, with requests and replies as dictionaries of the JSON of the C interface.
+A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page` (recognition) or `:synthesize` (synthesis), with requests and replies as dictionaries of the JSON of the C interface.
+
+
+---
+
+```julia
+Anglaise()
+```
+
+A slanted pointed-pen hand after 19th-century plates. Engine name `anglaise`.
+
+
+---
+
+```julia
+Anglaise1900()
+```
+
+The slanted school cursive of about 1880 to 1950. Engine name `anglaise-1900`.
 
 
 ---
@@ -596,10 +754,46 @@ Axis-aligned bounding box, in the units of the ink.
 ---
 
 ```julia
+Connected()
+```
+
+The default joined hand of the engine, with a looped k. Engine name `connected`.
+
+
+---
+
+```julia
 ContentKind
 ```
 
 What to read in ink. [`recognize`](@ref) dispatches on it: [`TextContent`](@ref) reads a line or a word, [`MathContent`](@ref) reads one formula and [`Auto`](@ref) analyses a page first.
+
+
+---
+
+```julia
+Ecole()
+```
+
+The current French school cursive: pen lifts before round letters and marks after the word. Engine name `ecole`.
+
+
+---
+
+```julia
+Ecriture2013A()
+```
+
+An approximation of model A of the 2013 national guide: mid-height entries, no eyelets. Engine name `eduscol-2013-a`.
+
+
+---
+
+```julia
+Ecriture2013B()
+```
+
+An approximation of model B of the 2013 national guide: no lead-ins or looped stems. Engine name `eduscol-2013-b`.
 
 
 ---
@@ -627,6 +821,15 @@ ErrorRates
 ```
 
 Error counts of a sample or a test set for one [`TextVariant`](@ref): `samples`, `missing` hypotheses, `char_errors` over `chars` reference characters (Unicode scalars, spaces included) and `word_errors` over `words` reference words. Rates come from [`cer`](@ref) and [`wer`](@ref).
+
+
+---
+
+```julia
+Everyday()
+```
+
+Contemporary writing: shorter loops, more variation between letters, faster motion. Engine name `everyday`.
 
 
 ---
@@ -670,6 +873,15 @@ ModelBundle
 ```
 
 A set of model files on the Hub at a pinned `revision` (a commit), each with its SHA-256. [`TEXT_MODEL`](@ref) and [`MATH_MODEL`](@ref) are the published ones.
+
+
+---
+
+```julia
+Manuscript()
+```
+
+A compact calligraphic hand with extended ascenders. Engine name `manuscript`.
 
 
 ---
@@ -729,6 +941,15 @@ Identity of the model that produced a reading.
 ---
 
 ```julia
+NativeSynthesizer()
+```
+
+The native library without any model, enough for [`synthesize`](@ref), which needs no recognition model.
+
+
+---
+
+```julia
 Point(x, y; t = nothing, pressure = nothing, tilt = nothing)
 ```
 
@@ -759,6 +980,70 @@ The result of [`recognize`](@ref) for content kind `K`.
   * `drawings` and `unresolved`: for `Auto`, the strokes left unread.
 
 Every stroke link refers to the strokes of the ink passed to `recognize`.
+
+
+---
+
+```julia
+Ronde()
+```
+
+An upright broad-nib round hand after 18th-century plates. Engine name `ronde`.
+
+
+---
+
+```julia
+Tuple{Types...}
+```
+
+A tuple is a fixed-length container that can hold any values of different types, but cannot be modified (it is immutable). The values can be accessed via indexing. Tuple literals are written with commas and parentheses:
+
+```jldoctest
+julia> (1, 1+1)
+(1, 2)
+
+julia> (1,)
+(1,)
+
+julia> x = (0.0, "hello", 6*7)
+(0.0, "hello", 42)
+
+julia> x[2]
+"hello"
+
+julia> typeof(x)
+Tuple{Float64, String, Int64}
+```
+
+A length-1 tuple must be written with a comma, `(1,)`, since `(1)` would just be a parenthesized value. `()` represents the empty (length-0) tuple.
+
+A tuple can be constructed from an iterator by using a `Tuple` type as constructor:
+
+```jldoctest
+julia> Tuple(["a", 1])
+("a", 1)
+
+julia> Tuple{String, Float64}(["a", 1])
+("a", 1.0)
+```
+
+Tuple types are covariant in their parameters: `Tuple{Int}` is a subtype of `Tuple{Any}`. Therefore `Tuple{Any}` is considered an abstract type, and tuple types are only concrete if their parameters are. Tuples do not have field names; fields are only accessed by index. Tuple types may have any number of parameters.
+
+See the manual section on [Tuple Types](@ref).
+
+See also [`Vararg`](@ref), [`NTuple`](@ref), [`ntuple`](@ref), [`tuple`](@ref), [`NamedTuple`](@ref).
+
+
+---
+
+```julia
+SchoolHand
+```
+
+A handwriting model of the cursive engine. Each subtype is one hand, with its own letter shapes and stroke order; [`enginename`](@ref) gives the name the engine uses. [`SCHOOL_HANDS`](@ref) lists them all and [`schoolhand`](@ref) finds one by its engine name.
+
+See also [`synthesize`](@ref).
 
 
 ---
@@ -869,6 +1154,15 @@ TraceGroup(id, members; annotations = Annotation[])
 ```
 
 An InkML `traceGroup`. `members` lists, in document order, stroke indices (`Int`, into the strokes of the [`Ink`](@ref)) and nested trace groups. `id` is the group's `xml:id`, or `nothing`.
+
+
+---
+
+```julia
+Traditionnelle()
+```
+
+The upright school models of 1965 to 1990. Engine name `traditionnelle`.
 
 
 ---
@@ -999,6 +1293,15 @@ engine_available() -> Bool
 ```
 
 Whether a native engine library can be loaded, without loading any model.
+
+
+---
+
+```julia
+enginename(hand::SchoolHand) -> String
+```
+
+The name of `hand` in the cursive engine, also written in the `hand` annotation of the synthesized ink.
 
 
 ---
@@ -1140,6 +1443,15 @@ Scale a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) about the origin, by 
 ---
 
 ```julia
+schoolhand(name::AbstractString) -> SchoolHand
+```
+
+The hand with the engine name `name`, for example `schoolhand("ecole") == Ecole()`. Throws an `ArgumentError` for an unknown name.
+
+
+---
+
+```julia
 slant(stroke) -> Union{Float64,Nothing}
 slant(ink) -> Union{Float64,Nothing}
 ```
@@ -1171,10 +1483,45 @@ The strokes of `ink`, in document order.
 ---
 
 ```julia
+synthesize(text, hand::SchoolHand; seed, language="fr", linewidth=nothing,
+           linespacing=nothing, engine=NativeSynthesizer()) -> Ink
+```
+
+Write `text` in `hand` with the cursive engine. The same text, hand, seed and settings always give the same ink.
+
+Text of any length is accepted. The engine wraps it into lines first: newlines are kept and words are wrapped at `linewidth` characters (60 by default, at most 128, the longest line the engine writes in one call). A longer word gets a line of its own, cut every 128 characters. Line `i` (from 0) is written with the seed `seed + i`, `linespacing` x-heights (4 by default, from 1.5 to 12) below the previous one, 600 ms after it.
+
+The result is an [`Ink`](@ref) of the InkCommons InkML profile v1. The `truth` annotation holds the lines joined by `"\n"`; the `hand`, `seed`, `language` and `source` annotations describe the synthesis; the strokes follow the hand's stroke order, and [`truthspans`](@ref) gives the ink of every letter. `write(path, ink)` saves the document.
+
+`engine` defaults to the native library named by `INKCOMMONS_LIB`, without any model. Throws an [`EngineError`](@ref) when the engine refuses the text, for example a character it cannot write.
+
+# Examples
+
+```julia
+ink = synthesize("bonjour", Ecole(); seed=7)
+annotation(ink, "truth")  # "bonjour"
+write("bonjour.inkml", ink)
+```
+
+See also [`SchoolHand`](@ref), [`SCHOOL_HANDS`](@ref).
+
+
+---
+
+```julia
 translate(x, dx, dy)
 ```
 
 Move a [`Point`](@ref), [`Stroke`](@ref) or [`Ink`](@ref) by `(dx, dy)`. Time, pressure and tilt are unchanged. On an `Ink`, the alignment and result of the InkCommons profile are cleared, since the points change.
+
+
+---
+
+```julia
+truthspans(ink::Ink) -> Vector{TextSpan}
+```
+
+The truth alignment of the InkCommons profile: for every span of the `truth` annotation (characters, from 1), the parts of the strokes (from 1) that write it. Empty when the ink has no profile annotation or no alignment, for example after a geometric change.
 
 
 ---
@@ -1394,7 +1741,13 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
 | SYN-001 | Must | 0.0.4 | When given a text, a school hand and a seed, the package shall synthesise the same ink for the same inputs. |
-| SYN-002 | Should | 0.0.4 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-003 | Must | 0.0.4 | The package shall provide one `SchoolHand` type per hand of the cursive engine, mapped to the engine name of that hand. |
+| SYN-004 | Must | 0.0.4 | When the text is longer than one line, the package shall wrap it into lines of at most `linewidth` characters, keeping newlines, and write line `i` with the seed `seed + i`. |
+| SYN-005 | Must | 0.0.4 | The package shall return an `Ink` of the InkML profile v1 with the text as truth, a truth span for every letter and the strokes in the hand's stroke order. |
+| SYN-006 | Must | 0.0.4 | The package shall give the same ink as the `synthesize` example of the C interface built from the same commit, on the synthetic parity texts. |
+| SYN-007 | Must | 0.0.4 | If the engine library predates synthesis, then `synthesize` shall throw an error saying so, and recognition shall keep working. |
+| SYN-008 | Won't | 0.0.4 | Synthesis will not need a model file or network access. |
 | GES-001 | Must | 0.0.5 | When `compare(ink, hand)` is called with a school hand, the package shall return a per-letter report. |
 
 ## Graphometry (GRA)
@@ -1499,6 +1852,25 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+### Added
+
+- Synthesis with the cursive engine through `inkcommons_synthesize` of the
+  native C interface: `synthesize(text, hand::SchoolHand; seed, language,
+  linewidth, linespacing)` returns an `Ink` of the InkML profile v1 with
+  the text as truth, per-letter truth spans and the hand's stroke order.
+  Text of any length is wrapped into lines of at most 128 characters, with
+  the seed `seed + i` for line `i`.
+- One `SchoolHand` type per hand of the engine: `Connected`, `Everyday`,
+  `Anglaise`, `Ronde`, `Manuscript`, `Ecole`, `Anglaise1900`,
+  `Traditionnelle`, `Ecriture2013A` and `Ecriture2013B`, with
+  `enginename`, `schoolhand` and `SCHOOL_HANDS`.
+- `truthspans(ink)`: the truth alignment of the profile as `TextSpan`s.
+- `NativeSynthesizer`, the engine library without models, and the
+  `:synthesize` call of `InkCommons.request`. A library that predates
+  synthesis still loads for recognition.
+- The design of `StyleProfile` and of `synthesize(text, p::StyleProfile;
+  seed)` for milestone 0.0.6.
 
 ## [0.0.3] - 2026-12-25
 
