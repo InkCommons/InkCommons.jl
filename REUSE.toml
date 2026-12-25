@@ -80,3 +80,17 @@ path = "Artifacts.toml"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 InkCommons contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Golden drawings of synthetic ink: generated SVG and HTML snapshots.
+path = "test/fixtures/display/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Notebooks: a comment before the first cell would show as a cell.
+path = "examples/kaimonslate/*.jl"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

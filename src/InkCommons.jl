@@ -47,6 +47,7 @@ export letters, findings, abstentions
 export GESTURE_STATUSES, FINDING_KINDS
 export StyleProfile, PopulationProfile, MeasureComparison, profile, population
 export measures, joins, nwriters
+export Rendering, render, sidebyside
 
 include("types.jl")
 include("profile.jl")
@@ -68,5 +69,7 @@ include("gesture/report.jl")
 include("gesture/compare.jl")
 include("graphometry/schema.jl")
 include("graphometry/profiles.jl")
+include("display/render.jl")
+include("display/results.jl")
 
 end # module InkCommons
