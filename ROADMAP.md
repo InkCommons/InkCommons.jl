@@ -19,6 +19,7 @@ registry nor tagged. The requirement identifiers refer to
 | 0.0.4 | 3 | Synthesis from school hands; style profile type designed | Done |
 | 0.0.5 | 4 | Gesture comparison against school hands | Done |
 | 0.0.6 | 5 | Graphometry: style and population profiles | Done |
+| 0.0.7 | 6 | Rich display of ink and results in notebooks | Done |
 
 ## 0.0.1: foundations (phase 0)
 
@@ -126,3 +127,23 @@ registry nor tagged. The requirement identifiers refer to
   the C interface (recognition PR #364, ADR 0048), which passes profiles
   through as JSON, with parity against its `style` example (GRA-010,
   GRA-011).
+
+## 0.0.7: rich display (phase 6, done)
+
+- An `Ink` shows itself as SVG and inline HTML through Julia's MIME
+  display system, written with no added dependency, so it draws in Pluto,
+  IJulia and Jupyter, the VS Code plot pane, Documenter and KaimonSlate;
+  empty ink is not `showable`, and the text form is one line (DIS-001 to
+  DIS-003).
+- `render(ink; width, height, ruling, spacing, pressure, background,
+  color, animate, speed, maxpause)` returns a `Rendering`: fitted to a
+  view box, `y` down, in `currentColor`, with a pressure-dependent width
+  and the rulings `:baseline`, `:lines`, `:grid` and `:seyes` of the
+  capture protocol; `write` saves it as `.svg` or `.html` (DIS-004 to
+  DIS-007).
+- Replay from the T channel as self-contained HTML with CSS animations, a
+  replay control, a speed factor and capped pauses (DIS-008).
+- `render(ink, ::Recognition)`, `render(ink, ::GestureReport)`,
+  `sidebyside(inks...)` and `render(::StyleProfile)` (DIS-009 to DIS-012).
+- A Notebooks page with real output from synthetic ink and a KaimonSlate
+  example notebook (DIS-013).

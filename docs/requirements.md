@@ -136,3 +136,22 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |
 | ENG-003 | Must | 0.0.3 | CI shall build the engine library and its reference examples from a pinned commit of the recognition repository (the commit of the released artifacts once there is a release) and run the parity and engine tests with it. |
 | ENG-004 | Must | Unreleased | CI shall download and load the engine library artifact on each of its five platforms. |
+
+## Rich display (DIS)
+
+| ID | Priority | Milestone | Requirement |
+| --- | --- | --- | --- |
+| DIS-001 | Must | 0.0.7 | Where an ink has at least one point, the package shall show it through Julia's MIME display system as `image/svg+xml` and `text/html`, written without any added dependency. |
+| DIS-002 | Must | 0.0.7 | If an ink has no point, then the package shall report it as not `showable` as `image/svg+xml` or `text/html`. |
+| DIS-003 | Must | 0.0.7 | The package shall show an ink as `text/plain` on one short line: its stroke count, point count and truth. |
+| DIS-004 | Must | 0.0.7 | When `render(ink)` is called, the package shall fit the ink to a view box with a margin, with `y` pointing down, and draw it in `currentColor` unless a background or a colour is given. |
+| DIS-005 | Must | 0.0.7 | Where the strokes carry pressure and `pressure` is `true`, the package shall draw each stroke with a width that grows with the pressure. |
+| DIS-006 | Must | 0.0.7 | When `render` is given a `ruling`, the package shall draw the paper of that name of the capture protocol (`:none`, `:baseline`, `:lines`, `:grid` or `:seyes`) behind the ink, on its estimated baseline. |
+| DIS-007 | Must | 0.0.7 | When a rendering is written to a `.svg` or `.html` path, the package shall write a standalone SVG document or a complete HTML page. |
+| DIS-008 | Should | 0.0.7 | When `render` is called with `animate = true`, the package shall return self-contained HTML that replays the strokes with the timing of the T channel, with a replay control, a speed factor and pauses capped at `maxpause`, without script or network resource. |
+| DIS-009 | Should | 0.0.7 | When `render(ink, r::Recognition)` is called, the package shall draw the ink with a box and the recognised text over each linked word, or over the whole reading. |
+| DIS-010 | Should | 0.0.7 | When `render(ink, report::GestureReport)` is called, the package shall highlight the letters with findings by severity and add a legend of their finding kinds. |
+| DIS-011 | Could | 0.0.7 | When `sidebyside(inks...)` is called, the package shall draw the inks in a row at the same scale, aligned on their baselines. |
+| DIS-012 | Could | 0.0.7 | When `render(p::StyleProfile)` is called, the package shall draw the mean shape of each letter as small multiples. |
+| DIS-013 | Must | 0.0.7 | The documentation and tests of the display shall use synthetic ink only. |
+| DIS-014 | Won't | 0.0.7 | The display will not load scripts, styles or fonts from the network. |

@@ -16,6 +16,29 @@ registered nor tagged.
 
 ### Added
 
+- Rich display. An `Ink` shows itself as SVG (`image/svg+xml`) and inline
+  HTML (`text/html`) through Julia's MIME display system, written by the
+  package with no added dependency, in Pluto, IJulia and Jupyter, the
+  VS Code plot pane, Documenter and KaimonSlate. Empty ink is not
+  `showable`; the text form of an ink is one line.
+- `render(ink; width, height, ruling, spacing, pressure, background,
+  color, linewidth, margin, animate, speed, maxpause)` returns a
+  `Rendering`: the ink fitted to a view box with a margin, `y` down, drawn
+  in `currentColor`, with a stroke width that follows pressure, on the
+  paper rulings `:baseline`, `:lines`, `:grid` (`:squares`) or `:seyes`.
+  `write("ink.svg", r)` and `write("ink.html", r)` save it.
+- `render(ink; animate = true)` replays the strokes with the timing of the
+  T channel: self-contained HTML with CSS animations and a replay control,
+  no script and no network access, pauses capped at `maxpause` seconds, a
+  `speed` factor, and the finished ink for readers who ask for reduced
+  motion.
+- `render(ink, r::Recognition)` boxes and labels each recognised word,
+  `render(ink, report::GestureReport)` highlights the letters with
+  findings with a legend, `sidebyside(inks...; labels)` draws inks at the
+  same scale, and `render(p::StyleProfile)` draws the mean shape of each
+  letter.
+- A Notebooks page in the documentation, with drawings of synthetic ink,
+  and a KaimonSlate example notebook, `examples/kaimonslate/ink-display.jl`.
 - The engine library is delivered as a lazy artifact: `Artifacts.toml`
   has one `inkcommons_capi` entry per platform (Linux x86_64 and aarch64
   with glibc, macOS x86_64 and aarch64, Windows x86_64) from the

@@ -1,6 +1,6 @@
 # Reference: core
 
-The pure-Julia core: ink types, InkML, geometry and metrics. The functions
+The pure-Julia core: ink types, InkML, geometry, metrics and display. The functions
 that run in the native engine are in [Reference: engine](api-engine.md).
 
 ```@docs
@@ -21,5 +21,7 @@ Pages = [
     "metrics/errorrates.jl",
     "metrics/xheight.jl",
     "metrics/slant.jl",
+    "display/render.jl",
+    "display/results.jl",
 ]
 ```

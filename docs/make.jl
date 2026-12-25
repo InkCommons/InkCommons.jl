@@ -50,6 +50,7 @@ const PAGES = [
     "Synthesis" => "synthesis.md",
     "Gesture comparison" => "gesture.md",
     "Style profiles" => "graphometry.md",
+    "Notebooks" => "notebooks.md",
     "API design" => "design.md",
     "Privacy" => "privacy.md",
     "Reference" => ["Core" => "api.md", "Engine" => "api-engine.md"],
@@ -70,7 +71,11 @@ makedocs(;
     authors="InkCommons contributors",
     repo=Remotes.GitHub("InkCommons", "InkCommons.jl"),
     format=Documenter.HTML(;
-        canonical=SITE, edit_link="main", prettyurls=get(ENV, "CI", nothing) == "true"
+        canonical=SITE,
+        edit_link="main",
+        prettyurls=get(ENV, "CI", nothing) == "true",
+        # Drawings of ink stay inline, where `currentColor` follows the theme.
+        example_size_threshold=64 * 2^10,
     ),
     plugins=[LandingPage()],
     pages=PAGES,

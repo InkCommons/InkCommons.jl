@@ -138,3 +138,31 @@ writing differ from that reference", for different inputs. See
 - Files are validated against the schema with a small validator of the
   JSON Schema 2020-12 keywords the schema uses; an unknown keyword is an
   error, so a schema update cannot be half-checked.
+
+## Rich display (0.0.7, implemented)
+
+```julia
+ink                                  # draws itself in a notebook
+render(ink; ruling = :seyes)         # -> Rendering (SVG and HTML)
+render(ink; animate = true)          # replay from the T channel
+render(ink, recognition); render(ink, report)
+sidebyside(ink, synthesize("lune", Ecole(); seed = 1))
+write("ink.svg", render(ink))
+```
+
+- Display goes through Julia's standard MIME system only: `show` methods
+  for `image/svg+xml` and `text/html`, and `showable` for empty ink. Each
+  frontend picks the form it prefers, so no frontend package is a
+  dependency, and KaimonSlate needs no specific method.
+- The SVG is written as text by the package. Coordinates are rounded to a
+  quantum of the drawing size (a thousandth to a ten-thousandth of it)
+  and strokes are simplified within two quanta, so the output stays small
+  and is the same on every platform; the golden SVG snapshots of the tests
+  rely on that.
+- Results such as `Recognition` and `GestureReport` keep stroke links,
+  not the ink, so they are drawn with `render(ink, result)` rather than
+  displayed alone.
+- The replay uses CSS animations of `stroke-dashoffset`, one per stroke or
+  run of equal pressure width, delayed by the time of its first point.
+  Replay restarts by switching the animation name from a checkbox, so the
+  output has no script and works where scripts are removed.
