@@ -132,10 +132,10 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| ENG-001 | Must | Unreleased | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
+| ENG-001 | Must | 0.0.7 | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
 | ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |
 | ENG-003 | Must | 0.0.3 | CI shall build the engine library and its reference examples from a pinned commit of the recognition repository (the commit of the released artifacts once there is a release) and run the parity and engine tests with it. |
-| ENG-004 | Must | Unreleased | CI shall download and load the engine library artifact on each of its five platforms. |
+| ENG-004 | Must | 0.0.7 | CI shall download and load the engine library artifact on each of its five platforms. |
 
 ## Rich display (DIS)
 

@@ -14,6 +14,10 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-25
+
+Milestone of phase 6 (not registered, not tagged).
+
 ### Added
 
 - Rich display. An `Ink` shows itself as SVG (`image/svg+xml`) and inline

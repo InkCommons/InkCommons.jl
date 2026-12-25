@@ -21,21 +21,24 @@ recognition models, which lives in the
 
 ## Status
 
-Milestones 0.0.1 to 0.0.6 are complete: ink types, geometry, lossless
+Milestones 0.0.1 to 0.0.7 are complete: ink types, geometry, lossless
 InkML read and write (including the files of the InkCommons editor), stroke
 statistics, x-height, baseline, slant, the error rates of the evaluation
 protocol, and, with the native engine, local recognition of text, formulas
 and pages, synthesis of any text in the ten hands of the cursive engine,
 per-letter comparison of a writer's gestures with those hands, and style
 profiles: one writer's profile, populations of writers, comparisons and
-synthesis in a profile's style. The engine library is downloaded on first
+synthesis in a profile's style. Ink and results draw themselves in
+notebooks (Pluto, Jupyter, VS Code, KaimonSlate), with an animated
+replay of the writing. The engine library is downloaded on first
 use from its release, for Linux, macOS and Windows; `INKCOMMONS_LIB` can
 name a local build instead. See the Recognition, Synthesis, Gesture
-comparison, Style profiles and Privacy pages of the
+comparison, Style profiles, Notebooks and Privacy pages of the
 [documentation](https://inkcommons.github.io/InkCommons.jl/dev/). The
 package is not registered.
 See the [roadmap](https://github.com/InkCommons/InkCommons.jl/blob/main/ROADMAP.md)
-for metrics, recognition, synthesis, gesture comparison and graphometry.
+for metrics, recognition, synthesis, gesture comparison, graphometry and
+rich display.
 
 ## Installation
 

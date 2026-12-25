@@ -147,3 +147,6 @@ registry nor tagged. The requirement identifiers refer to
   `sidebyside(inks...)` and `render(::StyleProfile)` (DIS-009 to DIS-012).
 - A Notebooks page with real output from synthetic ink and a KaimonSlate
   example notebook (DIS-013).
+- Also in this milestone: the engine library as a lazy artifact of the
+  `capi-v0.1.0` release on five platforms (ENG-001, ENG-004), and the
+  documentation on GitHub Pages.
