@@ -87,3 +87,14 @@ native code, for instance on platforms without a prebuilt library.
   separately, like synthesis.
 - Still no release: the engine CI job builds the library and the reference
   examples from a pinned recognition commit.
+
+## Status in 0.0.6
+
+- Style profiles use the same library: `inkcommons_style_profile` and
+  `inkcommons_style_population` were added to C ABI version 1 (recognition
+  ADR 0048) and are looked up separately; `inkcommons_synthesize` also
+  takes a profile. Profiles cross the interface as JSON, so fixes to the
+  graphometry crate need a new pinned commit, not a new interface.
+- Still no release: the engine CI job builds the library and the `style`
+  example from a pinned recognition commit, and checks that the vendored
+  schema equals the one of that commit.

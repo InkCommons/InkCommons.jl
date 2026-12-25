@@ -1,6 +1,6 @@
 name = "InkCommons"
 uuid = "28afed7c-f781-4367-9591-538613a9f2db"
-version = "0.0.5"
+version = "0.0.6"
 authors = ["InkCommons contributors"]
 
 [deps]

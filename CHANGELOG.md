@@ -14,6 +14,46 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-25
+
+Milestone of phase 5 (not registered, not tagged).
+
+### Added
+
+- Style profiles with the native engine through `inkcommons_style_profile`
+  and `inkcommons_style_population` of the C interface (recognition
+  ADR 0048): `profile(samples; texts, language, created, seed, bootstrap)`
+  aligns each line of ink to its text with the published text model and
+  returns a `StyleProfile` in the `inkcommons-style-profile` version 1
+  format, built by the graphometry crate.
+- `population(profiles; created)` returns a `PopulationProfile`: the pooled
+  profile, its exported form (only from 5 writers), the writer count per
+  element and the member profiles, kept in memory only. `nwriters(pop)`.
+- `measures(p)`, `letters(p)` and `joins(p)` for style and population
+  profiles.
+- `compare(p::StyleProfile, pop::PopulationProfile)` returns a
+  `MeasureComparison` (value, z-score, percentile) per measure path; for a
+  population read from a file, z-scores from its between-writer summaries
+  and no percentiles.
+- `read(path, StyleProfile)`, `read(path, PopulationProfile)` and
+  `write(path, p; force)`, validated against the vendored schema
+  `style-profile.v1.json` by a dependency-free validator of the JSON
+  Schema keywords it uses. Files are written with mode 600 and sorted
+  keys; a path inside a git work tree is refused unless `force = true`; a
+  population is written in its exported form only, from 5 writers.
+- `synthesize(text, p::StyleProfile; seed)` writes in a profile's style
+  through the graphometry fit of the engine, with the `style-profile` hand
+  annotation.
+- Parity tests against the `style` example of `crates/capi` on six
+  synthetic writers (`just parity-graphometry`, and a step of the engine CI
+  job), and the Style profiles documentation page.
+
+### Changed
+
+- The engine CI job builds the library at the recognition commit of PR
+  #364 and checks the vendored schema against it.
+- The Privacy page describes the implemented safeguards.
+
 ## [0.0.5] - 2026-12-25
 
 Milestone of phase 4 (not registered, not tagged).

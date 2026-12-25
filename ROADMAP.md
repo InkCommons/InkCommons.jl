@@ -18,7 +18,7 @@ registry nor tagged. The requirement identifiers refer to
 | 0.0.3 | 2 | Recognition through the native engine library | Done |
 | 0.0.4 | 3 | Synthesis from school hands; style profile type designed | Done |
 | 0.0.5 | 4 | Gesture comparison against school hands | Done |
-| 0.0.6 | 5 | Graphometry: style and population profiles | Next (design) |
+| 0.0.6 | 5 | Graphometry: style and population profiles | Done |
 
 ## 0.0.1: foundations (phase 0)
 
@@ -104,18 +104,25 @@ registry nor tagged. The requirement identifiers refer to
   (recognition PR #362, ADR 0047), with parity against the `gesture`
   example on the controlled perturbations of its tests (GES-005, GES-006).
 
-## 0.0.6: graphometry (phase 5, next, design only)
+## 0.0.6: graphometry (phase 5, done)
 
 - `profile(samples; texts) -> StyleProfile` in the
-  `inkcommons-style-profile` version 1 format.
-- `population(profiles) -> PopulationProfile`.
+  `inkcommons-style-profile` version 1 format, built by the graphometry
+  crate after the text-to-ink alignment of each line (GRA-001).
+- `population(profiles) -> PopulationProfile`, publishable and exported
+  only from five writers (GRA-005, GRA-008, GRA-012).
 - `measures(p)`, `letters(p)` and `joins(p)`.
-- `compare(p::StyleProfile, pop::PopulationProfile)`.
-- `read(path, StyleProfile)` and `write(path, p::StyleProfile)`, validated
-  against the schema.
+- `compare(p::StyleProfile, pop::PopulationProfile)`: a z-score and a
+  percentile per measure (GRA-009).
+- `read(path, StyleProfile)`, `read(path, PopulationProfile)` and
+  `write(path, p)`, validated against the schema (GRA-002).
 - `synthesize(text, p::StyleProfile; seed)`, through the C interface with
-  the graphometry fit of the profile.
-- Safeguards: local processing only, no network access; files written with
-  mode `600`; writing inside a git work tree refused unless `force = true`; a
-  population is publishable only with at least five writers; a privacy page;
-  examples with synthetic writers only.
+  the graphometry fit of the profile (SYN-002).
+- Safeguards: local processing only, no network access but the pinned
+  model download; files written with mode `600`; writing inside a git work
+  tree refused unless `force = true`; a privacy page; examples and tests
+  with synthetic writers only (GRA-003, GRA-004, GRA-006, GRA-007).
+- Through `inkcommons_style_profile` and `inkcommons_style_population` of
+  the C interface (recognition PR #364, ADR 0048), which passes profiles
+  through as JSON, with parity against its `style` example (GRA-010,
+  GRA-011).

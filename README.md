@@ -21,15 +21,17 @@ recognition models, which lives in the
 
 ## Status
 
-Milestones 0.0.1 to 0.0.5 are complete: ink types, geometry, lossless
+Milestones 0.0.1 to 0.0.6 are complete: ink types, geometry, lossless
 InkML read and write (including the files of the InkCommons editor), stroke
 statistics, x-height, baseline, slant, the error rates of the evaluation
 protocol, and, with the native engine, local recognition of text, formulas
-and pages, synthesis of any text in the ten hands of the cursive engine
-and per-letter comparison of a writer's gestures with those hands (set
-`INKCOMMONS_LIB` to a build of the engine library; see the Recognition,
-Synthesis and Gesture comparison pages of the documentation). The next
-milestone is 0.0.6 (graphometry). The package is not registered.
+and pages, synthesis of any text in the ten hands of the cursive engine,
+per-letter comparison of a writer's gestures with those hands, and style
+profiles: one writer's profile, populations of writers, comparisons and
+synthesis in a profile's style (set `INKCOMMONS_LIB` to a build of the
+engine library; see the Recognition, Synthesis, Gesture comparison, Style
+profiles and Privacy pages of the documentation). The package is not
+registered.
 See the [roadmap](https://github.com/InkCommons/InkCommons.jl/blob/main/ROADMAP.md)
 for metrics, recognition, synthesis, gesture comparison and graphometry.
 
