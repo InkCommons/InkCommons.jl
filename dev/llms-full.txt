@@ -2635,6 +2635,17 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- `.gitattributes`: LF line endings for every text file, so the parity
+  fixtures are identical on every platform, and the fixtures and the
+  vendored schema marked as generated and vendored.
+
+### Changed
+
+- The documentation is published to GitHub Pages from the gh-pages
+  branch by the documentation workflow.
+
 ## [0.0.6] - 2026-12-25
 
 Milestone of phase 5 (not registered, not tagged).
