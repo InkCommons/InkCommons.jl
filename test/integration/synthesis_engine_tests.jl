@@ -39,7 +39,11 @@ end
         @test_skip false
     else
         for case in SynthesisCases.SYNTHESIS_CASES
-            @test SynthesisCases.synthesized(case) == SynthesisCases.expected(case)
+            d = SynthesisCases.ink_difference(
+                SynthesisCases.synthesized(case), SynthesisCases.expected(case)
+            )
+            d === nothing || @error "Synthesis case $(case.name): $d"
+            @test d === nothing
         end
         # The samples of the recognition tests are engine exports too.
         fixtures = SynthesisCases.FIXTURES
