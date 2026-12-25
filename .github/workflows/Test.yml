@@ -112,7 +112,7 @@ jobs:
         run: |
           examples=recognition/target/release/examples
           julia --project=. scripts/gesture_parity.jl "$examples/perturbations" "$examples/gesture"
-          git diff --exit-code -- test/fixtures/gesture
+          julia --project=. scripts/gesture_fixture_check.jl
       - name: Engine tests
         env:
           INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so

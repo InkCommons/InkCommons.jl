@@ -82,5 +82,5 @@ parity-synthesis example lib:
 # of the same build
 parity-gesture perturbations gesture lib:
     julia +{{current}} --project=. scripts/gesture_parity.jl {{perturbations}} {{gesture}}
-    git diff --exit-code -- test/fixtures/gesture
+    julia +{{current}} --project=. scripts/gesture_fixture_check.jl
     INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'

@@ -36,6 +36,15 @@
     end
 
     kinds(r) = [(i, f.kind) for (i, f) in findings(r)]
+
+    # Field by field, with the float tolerance of `approx`.
+    const REPORT_TYPES = Union{
+        GestureReport,LetterReport,StrokeMatch,GestureFinding,GestureSettings
+    }
+    approx(a::T, b::T) where {T<:REPORT_TYPES} =
+        all(f -> approx(getfield(a, f), getfield(b, f)), fieldnames(T))
+    approx(a::AbstractVector{<:REPORT_TYPES}, b::AbstractVector{<:REPORT_TYPES}) =
+        length(a) == length(b) && all(map(approx, a, b))
 end
 
 @testitem "Gesture reports equal the native reference" tags = [
@@ -47,7 +56,9 @@ end
     else
         for case in GestureCases.GESTURE_CASES
             ink = GestureCases.fixture(case)
-            @test GestureCases.compared(case, ink) == GestureCases.expected(case, ink)
+            @test GestureCases.approx(
+                GestureCases.compared(case, ink), GestureCases.expected(case, ink)
+            )
         end
     end
 end

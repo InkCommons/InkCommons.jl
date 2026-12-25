@@ -131,5 +131,9 @@ cargo build --release -p inkcommons-gesture --features serde --example gesture -
 just parity-gesture path/to/examples/perturbations path/to/examples/gesture path/to/libinkcommons.so
 ```
 
-The continuous integration regenerates them with the pinned commit and
-fails on any difference.
+The continuous integration regenerates them with the pinned commit, then
+runs the engine tests against them. The perturbed documents must not
+change at all. The reports must keep every status, link, match and
+finding, and their measurements may differ only in the last bits (to 1e-9
+relative): floating-point results vary between platforms, and the engine
+tests use the same tolerance.

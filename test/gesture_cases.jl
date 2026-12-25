@@ -99,3 +99,16 @@ const GESTURE_CASES = [
         settings=(;),
     )
 ]
+
+# Reports computed on another platform can differ in the last bits of their
+# floating-point measurements (libm and instruction selection differ), never
+# in anything else. Parity therefore asks equal statuses, links, matches and
+# findings, and measurements equal to 1e-9 relative.
+approx(a::AbstractFloat, b::AbstractFloat) = isapprox(a, b; rtol=1e-9, atol=1e-12)
+function approx(a::AbstractVector, b::AbstractVector)
+    return length(a) == length(b) && all(map(approx, a, b))
+end
+function approx(a::AbstractDict, b::AbstractDict)
+    return keys(a) == keys(b) && all(k -> approx(a[k], b[k]), keys(a))
+end
+approx(a, b) = a == b
