@@ -90,8 +90,9 @@ write, with an [`EngineError`](@ref) naming the line.
 
 ## Engine library
 
-Synthesis uses the same library as [Recognition](recognition.md), named by
-`INKCOMMONS_LIB`, without loading any model. It needs a build of
+Synthesis uses the same library as [Recognition](recognition.md), the
+release artifact or a build named by `INKCOMMONS_LIB`, without loading any
+model. It needs a build of
 `inkcommons-capi` that has `inkcommons_synthesize`, added to C ABI version 1
 by recognition PR #360 (its ADR 0046). An older library is still loaded for
 recognition, and `synthesize` reports that it predates synthesis.

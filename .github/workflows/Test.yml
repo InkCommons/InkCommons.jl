@@ -39,8 +39,37 @@ jobs:
         with:
           version: ${{ matrix.version }}
       - uses: julia-actions/cache@v3
+      # The engine tests use the engine library artifact and the published
+      # models, downloaded on first use.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.julia/scratchspaces/28afed7c-f781-4367-9591-538613a9f2db/models
+          key: models-${{ hashFiles('src/recognition/models.jl') }}
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+
+  artifact:
+    # The engine library artifacts of Artifacts.toml on the platforms the
+    # test job does not run on (it covers Linux x86_64 and Windows x86_64):
+    # downloaded lazily, loaded and used without INKCOMMONS_LIB (ADR 0001).
+    # macos-15 is pinned as in the recognition repository: the macos-latest
+    # arm64 pool often never picks up a job (upstream-bugs.md).
+    name: Artifact - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, macos-15, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+      - uses: julia-actions/cache@v3
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Artifact tests
+        run: julia --project=. -e 'using Pkg; Pkg.test(; test_args = ["artifact"])'
 
   jet:
     name: JET.jl - Julia 1.13

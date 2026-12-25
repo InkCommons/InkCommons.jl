@@ -72,9 +72,18 @@ prior at weight 0.25 for formulas.
 
 ## Engine library
 
-The engine is a native library. Until it is published as a release and
-delivered as lazy artifacts ([ADR 0001](generated/adr/0001-native-engine-delivery.md)),
-point the `INKCOMMONS_LIB` environment variable at a local build:
+The engine is a native library, `crates/capi` of the recognition
+repository. Its releases (tags `capi-v*`) are delivered as a lazy artifact
+([ADR 0001](generated/adr/0001-native-engine-delivery.md)): the first call
+of an engine function downloads the library for the platform from the
+release (about 1.3 MB), checks its SHA-256 and tree hash, and keeps it in
+the Julia artifact store. Prebuilt platforms: Linux x86_64 and aarch64
+(glibc), macOS x86_64 and aarch64, Windows x86_64. The current release is
+`capi-v0.1.0`.
+
+To use a local build instead (engine development, another platform), set
+the `INKCOMMONS_LIB` environment variable; the artifact is then never
+downloaded:
 
 ```sh
 git clone https://github.com/InkCommons/inkcommons-recognition
@@ -83,10 +92,12 @@ cargo build --locked --release -p inkcommons-capi
 export INKCOMMONS_LIB=$PWD/target/release/libinkcommons.so   # .dylib on macOS, inkcommons.dll on Windows
 ```
 
-The package checks the C ABI version of the library when it loads it. Without
-a library, recognition throws an error that names `INKCOMMONS_LIB`;
-[`engine_available`](@ref) tells whether one can be loaded. The rest of the
-package never loads it.
+The package checks the C ABI version of the library when it loads it. On
+a platform without a prebuilt library and without `INKCOMMONS_LIB`, engine
+functions throw an error that names `INKCOMMONS_LIB`;
+[`engine_available`](@ref) tells whether a library can be loaded (it
+downloads the artifact if needed). The rest of the package never loads
+it.
 
 ## Models
 

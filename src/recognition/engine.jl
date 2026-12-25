@@ -59,15 +59,66 @@ end
 const LIBRARY = Ref{Union{Nothing,Library}}(nothing)
 const LIBRARY_LOCK = ReentrantLock()
 
+"""The name of the engine library artifact in `Artifacts.toml`."""
+const LIBRARY_ARTIFACT = "inkcommons_capi"
+
+const ARTIFACTS_TOML = joinpath(dirname(dirname(@__DIR__)), "Artifacts.toml")
+
+"""The file name of the engine library on the host platform."""
+function _library_file()
+    Sys.iswindows() && return "inkcommons.dll"
+    Sys.isapple() && return "libinkcommons.dylib"
+    return "libinkcommons.so"
+end
+
+# The artifact entry of the engine library for `platform`, or `nothing`
+# when the release has no build for it.
+function _artifact_meta(platform=Base.BinaryPlatforms.HostPlatform())
+    return Artifacts.artifact_meta(LIBRARY_ARTIFACT, ARTIFACTS_TOML; platform)
+end
+
+# The engine library of the artifact, downloaded on first use; `nothing`
+# on a platform without a build.
+function _artifact_library()
+    _artifact_meta() === nothing && return nothing
+    dir = try
+        artifact"inkcommons_capi"
+    catch e
+        error(
+            "cannot install the engine library artifact (",
+            sprint(showerror, e),
+            "); set ",
+            LIBRARY_VARIABLE,
+            " to a local build of inkcommons-capi instead",
+        )
+    end
+    # The archive holds one directory, inkcommons-capi-<target>.
+    for sub in readdir(dir; join=true)
+        file = joinpath(sub, _library_file())
+        isfile(file) && return file
+    end
+    return error("the engine library artifact in ", dir, " has no ", _library_file())
+end
+
 """
     library_path() -> Union{Nothing,String}
 
-The path of the native engine library: the `INKCOMMONS_LIB` environment
-variable if it is set and not empty, `nothing` otherwise.
+The path of the native engine library:
+
+- the `INKCOMMONS_LIB` environment variable, if it is set and not empty
+  (a local build; no download happens);
+- otherwise the library of the `inkcommons_capi` artifact for this
+  platform, downloaded from the release of the recognition repository on
+  first use and checked against its SHA-256 and tree hash;
+- `nothing` on a platform without a prebuilt library.
+
+The prebuilt platforms are Linux x86_64 and aarch64 (glibc), macOS x86_64
+and aarch64, and Windows x86_64.
 """
 function library_path()
     path = get(ENV, LIBRARY_VARIABLE, "")
-    return isempty(path) ? nothing : path
+    isempty(path) || return path
+    return _artifact_library()
 end
 
 """
@@ -87,7 +138,8 @@ end
 
 function _no_library()
     return error(
-        "no InkCommons engine library is available for this platform: set the ",
+        "no prebuilt InkCommons engine library exists for this platform: set ",
+        "the ",
         LIBRARY_VARIABLE,
         " environment variable to the path of a build of inkcommons-capi ",
         "(crates/capi in the inkcommons-recognition repository)",

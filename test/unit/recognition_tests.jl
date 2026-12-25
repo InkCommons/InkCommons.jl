@@ -177,15 +177,22 @@ end
 end
 
 @testitem "No engine library" tags = [:unit, :recognition] begin
-    withenv("INKCOMMONS_LIB" => nothing) do
-        @test !engine_available()
-        err = try
-            Engine(; text=Dict("weights" => "model.safetensors"))
-        catch e
-            e
+    # Without INKCOMMONS_LIB, a platform without a prebuilt library has no
+    # engine; the error names the variable.
+    err = try
+        InkCommons._no_library()
+    catch e
+        e
+    end
+    @test err isa ErrorException && occursin("INKCOMMONS_LIB", err.msg)
+    if InkCommons._artifact_meta() === nothing
+        withenv("INKCOMMONS_LIB" => nothing) do
+            @test !engine_available()
+            @test_throws ErrorException Engine(;
+                text=Dict("weights" => "model.safetensors")
+            )
+            @test_throws ErrorException InkCommons.library()
         end
-        @test err isa ErrorException && occursin("INKCOMMONS_LIB", err.msg)
-        @test_throws ErrorException InkCommons.library()
     end
     missing_file = joinpath(mktempdir(), "libinkcommons.so")
     withenv("INKCOMMONS_LIB" => missing_file) do

@@ -98,3 +98,21 @@ native code, for instance on platforms without a prebuilt library.
 - Still no release: the engine CI job builds the library and the `style`
   example from a pinned recognition commit, and checks that the vendored
   schema equals the one of that commit.
+
+## Status after 0.0.6: first release
+
+- The maintainer approved publishing the binaries on 2026-12-25. The
+  recognition repository released `capi-v0.1.0` (commit 558fb58): five
+  archives, one per platform, and `SHA256SUMS` (points 2 and 3).
+- `Artifacts.toml` has one lazy `inkcommons_capi` entry per platform with
+  its `sha256` and `git-tree-sha1`, written by
+  `scripts/capi_artifacts.jl` from the release, and the package depends on
+  `LazyArtifacts` (point 4). `INKCOMMONS_LIB` still takes precedence and
+  then nothing is downloaded (point 5).
+- CI loads the artifact on the five platforms: the test job on Linux
+  x86_64 and Windows x86_64, the artifact job on Linux aarch64 and macOS
+  arm64 and x86_64. The engine job builds the library at the release
+  commit, so parity runs the released code.
+- The style profile schema is not part of the library. The release
+  emitted `n_of` units the schema lacked (recognition #382, fixed by #383
+  without a new build); the vendored schema follows the fixed commit.

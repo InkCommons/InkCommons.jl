@@ -105,7 +105,8 @@ any change.
 
 ## Engine library
 
-Gesture comparison uses the library named by `INKCOMMONS_LIB`, through
+Gesture comparison uses the engine library (see
+[Recognition](recognition.md)), through
 `InkCommons.request(engine, :gesture, request)`. It needs a build of
 `inkcommons-capi` that has `inkcommons_compare_gesture`, added to C ABI
 version 1 by recognition PR #362 (its ADR 0047). An older library still

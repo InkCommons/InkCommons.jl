@@ -16,6 +16,15 @@ registered nor tagged.
 
 ### Added
 
+- The engine library is delivered as a lazy artifact: `Artifacts.toml`
+  has one `inkcommons_capi` entry per platform (Linux x86_64 and aarch64
+  with glibc, macOS x86_64 and aarch64, Windows x86_64) from the
+  `capi-v0.1.0` release of the recognition repository, with its SHA-256
+  and tree hash. The first engine call downloads it; `INKCOMMONS_LIB`
+  still names a local build and then nothing is downloaded.
+  `scripts/capi_artifacts.jl` writes `Artifacts.toml` for a release.
+- CI loads the artifact on its five platforms (artifact job on Linux
+  aarch64 and macOS, test job on Linux x86_64 and Windows).
 - `.gitattributes`: LF line endings for every text file, so the parity
   fixtures are identical on every platform, and the fixtures and the
   vendored schema marked as generated and vendored.

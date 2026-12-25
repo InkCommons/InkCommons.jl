@@ -9,8 +9,8 @@ Julia entry point to the InkCommons ink and gesture tools.
 The pure-Julia core holds the ink types, the InkML reader and writer for the
 InkCommons profile v1, geometric operations and metrics. It has no binary
 dependency. Recognition, synthesis, gesture comparison and style profiles
-(graphometry) run in the native engine library, loaded on first use from
-`INKCOMMONS_LIB`.
+(graphometry) run in the native engine library, downloaded on first use
+as a lazy artifact, or loaded from `INKCOMMONS_LIB` when it is set.
 """
 module InkCommons
 
@@ -21,6 +21,9 @@ using Downloads: Downloads
 using Libdl: Libdl
 using SHA: SHA
 using Scratch: Scratch
+using Artifacts: Artifacts, @artifact_str
+# Loaded so that the lazy artifact of the engine library can be downloaded.
+using LazyArtifacts: LazyArtifacts
 
 export Point, Stroke, TraceChannel, Annotation, TraceGroup, Ink
 export strokes, channels, annotation

@@ -11,10 +11,13 @@ rules, and the rest of the package follows the first one.
 
 - **Local only.** The package never uploads ink, profiles or results, and
   it never fetches data referenced by an InkML document. Recognition runs
-  on the machine. Its only network access is the download of the published
-  model files from the Hugging Face Hub, at pinned revisions with SHA-256
-  checks, on first use (see [Recognition](recognition.md)); no ink, text
-  or result is sent with it. Synthesis needs no model and no network.
+  on the machine. Its only network accesses are two downloads on first use,
+  with nothing sent but the request for the file: the engine library from
+  its GitHub release, checked by SHA-256 and tree hash (none when
+  `INKCOMMONS_LIB` names a local build), and the published model files
+  from the Hugging Face Hub, at pinned revisions with SHA-256 checks (see
+  [Recognition](recognition.md)). No ink, text or result is sent. Synthesis
+  needs no model.
   Gesture reports are computed on the machine too; they hold the text and
   links to the writer's ink, so treat them like the ink. Style profiles,
   populations and comparisons are computed on the machine as well; the

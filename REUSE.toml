@@ -72,3 +72,11 @@ path = ["test/fixtures/graphometry/**", "src/graphometry/style-profile.v1.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 InkCommons contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Written by scripts/capi_artifacts.jl from a release of the C interface
+# library, which rewrites the whole file: no comment is added.
+path = "Artifacts.toml"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

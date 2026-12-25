@@ -1,0 +1,47 @@
+[[inkcommons_capi]]
+arch = "x86_64"
+git-tree-sha1 = "35c2ef9f8db43dd911253c1bf81c870879f6589a"
+lazy = true
+libc = "glibc"
+os = "linux"
+
+    [[inkcommons_capi.download]]
+    sha256 = "b5f7b18cd3716fbefef73f899444d84d49a4880adb5fd9d16d6ae6a2210e443f"
+    url = "https://github.com/InkCommons/inkcommons-recognition/releases/download/capi-v0.1.0/inkcommons-capi-x86_64-unknown-linux-gnu.tar.gz"
+[[inkcommons_capi]]
+arch = "aarch64"
+git-tree-sha1 = "008ef20322b091d866ea1d209b144591b4bae6bf"
+lazy = true
+libc = "glibc"
+os = "linux"
+
+    [[inkcommons_capi.download]]
+    sha256 = "9ebc56320af226e12ac6df248d8a881f2e830da1dd3ca4a945d10ccf867c97de"
+    url = "https://github.com/InkCommons/inkcommons-recognition/releases/download/capi-v0.1.0/inkcommons-capi-aarch64-unknown-linux-gnu.tar.gz"
+[[inkcommons_capi]]
+arch = "x86_64"
+git-tree-sha1 = "a4c98ebcb7573eba9f4f8650d50a17f9e106d78c"
+lazy = true
+os = "macos"
+
+    [[inkcommons_capi.download]]
+    sha256 = "d934c7ba9b5d73e35646da461ace54782046ce7cbd928b8ee7f1e4e742495e35"
+    url = "https://github.com/InkCommons/inkcommons-recognition/releases/download/capi-v0.1.0/inkcommons-capi-x86_64-apple-darwin.tar.gz"
+[[inkcommons_capi]]
+arch = "aarch64"
+git-tree-sha1 = "a91a67c486d4cb75752c4658a54b6bcb3b95b4d6"
+lazy = true
+os = "macos"
+
+    [[inkcommons_capi.download]]
+    sha256 = "641213334aeb1b670d769adba130d174e9d11d71d938e048c05cc277373fd6d8"
+    url = "https://github.com/InkCommons/inkcommons-recognition/releases/download/capi-v0.1.0/inkcommons-capi-aarch64-apple-darwin.tar.gz"
+[[inkcommons_capi]]
+arch = "x86_64"
+git-tree-sha1 = "b99c3ebaa2d88fb79716b9d4cbdf71966d04b19a"
+lazy = true
+os = "windows"
+
+    [[inkcommons_capi.download]]
+    sha256 = "efb2a4617ce55085ba4e4eb18610d5b7751212cdb51a83877ff013b92026dfe3"
+    url = "https://github.com/InkCommons/inkcommons-recognition/releases/download/capi-v0.1.0/inkcommons-capi-x86_64-pc-windows-msvc.tar.gz"
