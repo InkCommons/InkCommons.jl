@@ -32,6 +32,8 @@ repos:
         name: JuliaFormatter
         language: system
         types: [julia]
+        # KaimonSlate notebooks hold Markdown cells, which are not Julia.
+        exclude: ^examples/kaimonslate/
         entry: >-
           julia --startup-file=no --project=@juliaformatter -e
           'using Pkg; Base.find_package("JuliaFormatter") === nothing &&
