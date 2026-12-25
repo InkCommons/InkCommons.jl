@@ -155,3 +155,4 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | DIS-012 | Could | 0.0.7 | When `render(p::StyleProfile)` is called, the package shall draw the mean shape of each letter as small multiples. |
 | DIS-013 | Must | 0.0.7 | The documentation and tests of the display shall use synthetic ink only. |
 | DIS-014 | Won't | 0.0.7 | The display will not load scripts, styles or fonts from the network. |
+| DIS-015 | Should | Unreleased | Where ColorTypes.jl is loaded, `render` shall accept any `Colorant` as `color` or `background`, with no dependency of the package on it. |

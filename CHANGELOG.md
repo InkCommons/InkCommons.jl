@@ -14,6 +14,21 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- Colours the Julia way: `render(ink; color, background)` accepts any
+  `Colorant` (`colorant"navy"`, `RGB(0.1, 0.2, 0.6)`, `RGBA` with
+  transparency, and with Colors.jl any colour space such as `HSL` or
+  `Lab`), through the package extension `InkCommonsColorTypesExt`, loaded
+  with ColorTypes.jl only: no new dependency. Symbols such as `:ivory`
+  name CSS colours.
+
+### Fixed
+
+- On a `background`, the ruling and the labels of a rendering take the ink
+  colour instead of the text colour of the page, which could be light on a
+  dark theme.
+
 ## [0.0.7] - 2026-12-25
 
 Milestone of phase 6 (not registered, not tagged).

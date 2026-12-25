@@ -45,6 +45,17 @@ the estimated baseline of the ink, with its x-height as interval.
 render(ink; ruling = :seyes, background = "white", width = 420)
 ```
 
+Colours are CSS strings or symbols (`"navy"`, `:ivory`) or, once
+ColorTypes.jl or Colors.jl is loaded, any `Colorant`. Colors.jl converts
+the other colour spaces, such as `HSL` or `Lab`. On a background, the
+ruling and the labels take the ink colour.
+
+```@example nb
+using Colors
+render(ink; color = colorant"midnightblue", background = HSL(50, 0.6, 0.94),
+    ruling = :grid, width = 420)
+```
+
 ## Replay
 
 With `animate = true`, `render` returns self-contained HTML that replays

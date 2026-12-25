@@ -3,3 +3,5 @@
 
 style = "blue"
 margin = 92
+# KaimonSlate notebooks hold Markdown cells, which are not Julia.
+ignore = ["examples/kaimonslate"]

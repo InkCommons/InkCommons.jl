@@ -106,6 +106,27 @@ end
 
 _fmt(x::Real) = _fmt(x, 3)
 
+"""
+    InkCommons._css(color) -> String
+
+A colour as CSS: a string or a `Symbol` is taken as a CSS colour (`"navy"`,
+`:white`, `"#1a1a1a"`). With ColorTypes.jl loaded, the package extension
+adds a method for any `Colorant`.
+"""
+_css(c::AbstractString) = String(c)
+_css(c::Symbol) = String(c)
+function _css(c)
+    return throw(
+        ArgumentError(
+            "a colour is a CSS string, a Symbol or, with ColorTypes.jl or Colors.jl loaded, a Colorant; got $(repr(c))",
+        ),
+    )
+end
+
+# Overlays drawn in `currentColor` take the ink colour, so that they stay
+# readable on a background.
+_paint(c::String, style) = c == "currentColor" ? style.color : c
+
 function _escape(s::AbstractString)
     return replace(
         s, '&' => "&amp;", '<' => "&lt;", '>' => "&gt;", '"' => "&quot;", '\'' => "&#39;"
@@ -390,7 +411,7 @@ function _write_layer(io::IO, l::_Highlight, style::_Style)
     print(
         io,
         "<g fill=\"none\" stroke=\"",
-        l.color,
+        _escape(_paint(l.color, style)),
         "\" stroke-opacity=\"",
         _fmt(l.opacity, 2),
         "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"",
@@ -427,9 +448,9 @@ function _write_layer(io::IO, l::_Box, style::_Style)
         "\" height=\"",
         _fmt(b.ymax - b.ymin + 2pad, d),
         "\" fill=\"",
-        l.color,
+        _escape(_paint(l.color, style)),
         "\" fill-opacity=\"0.08\" stroke=\"",
-        l.color,
+        _escape(_paint(l.color, style)),
         "\" stroke-width=\"",
         _fmt(0.5 * style.linewidth, d + 1),
         "\"",
@@ -441,7 +462,7 @@ end
 function _write_layer(io::IO, l::_Label, style::_Style)
     d = _digits(style.quantum)
     print(io, "<text x=\"", _fmt(l.x, d), "\" y=\"", _fmt(l.y, d), "\" font-size=\"")
-    print(io, _fmt(l.size, d + 1), "\" fill=\"", l.color, "\"")
+    print(io, _fmt(l.size, d + 1), "\" fill=\"", _escape(_paint(l.color, style)), "\"")
     l.anchor == "start" || print(io, " text-anchor=\"", l.anchor, "\"")
     return print(io, ">", _escape(l.text), "</text>")
 end
@@ -459,7 +480,7 @@ function _write_layer(io::IO, l::_Swatch, style::_Style)
         "\" height=\"",
         _fmt(l.size, d),
         "\" fill=\"",
-        l.color,
+        _escape(_paint(l.color, style)),
         "\" fill-opacity=\"0.6\"/>",
     )
 end
@@ -485,7 +506,7 @@ function _ruling(io::IO, kind::Symbol, frame::BoundingBox, spacing, origin, styl
         op,
         "\"/>",
     )
-    print(io, "<g class=\"ruling\" stroke=\"currentColor\" fill=\"none\">")
+    print(io, "<g class=\"ruling\" stroke=\"", _escape(style.color), "\" fill=\"none\">")
     # Horizontal lines at `origin + k * step`, inside the frame.
     rows(step) =
         (ceil(Int, (frame.ymin - origin) / step)):(floor(Int, (frame.ymax - origin) / step))
@@ -621,10 +642,11 @@ function _rendering(
         content.xmin - m, content.ymin - m, content.xmax + m, content.ymax + m
     )
     q = 10.0^floor(log10(max(frame.xmax - frame.xmin, frame.ymax - frame.ymin) / 2000))
+    background = background === nothing ? nothing : _css(background)
     ink_color = if color === nothing
         (background === nothing ? "currentColor" : "#1a1a1a")
     else
-        String(color)
+        _css(color)
     end
     style = _Style(
         lw, pressure, pressure ? _pmax(l.ink for l in inklayers) : 0.0, ink_color, q
@@ -645,7 +667,7 @@ function _rendering(
             "\" height=\"",
             _fmt(frame.ymax - frame.ymin, d),
             "\" fill=\"",
-            _escape(String(background)),
+            _escape(background),
             "\"/>",
         )
     end
@@ -746,11 +768,16 @@ Draw `ink` as a [`Rendering`](@ref), fitted to a view box with a margin.
   height without truth alignment.
 - `pressure`: when `true` and the strokes carry pressure, the stroke width
   follows it, from a quarter of the nominal width to 1.75 times it.
-- `background`: a CSS colour drawn behind the ink. Without it the
-  background is transparent and the ink is drawn in `currentColor`, the
-  text colour of the page, so it reads on light and dark themes.
-- `color`: the ink colour (`"currentColor"` by default, `"#1a1a1a"` on a
-  background); `linewidth` and `margin` are in ink units.
+- `background`: a colour drawn behind the ink. Without it the background
+  is transparent and the ink is drawn in `currentColor`, the text colour of
+  the page, so it reads on light and dark themes.
+- `color`: the ink colour (`currentColor` by default, `"#1a1a1a"` on a
+  background), also used for the ruling and the labels. Colours are CSS
+  strings or symbols (`"navy"`, `:ivory`, `"#1a1a1a"`) or, once
+  ColorTypes.jl or Colors.jl is loaded, any `Colorant`
+  (`colorant"navy"`, `RGB(0.1, 0.2, 0.6)`, `RGBA(0, 0, 0, 0.8)`; with
+  Colors.jl, any colour space such as `HSL` or `Lab`).
+- `linewidth` and `margin` are in ink units.
 - `animate`: replay the writing in time, from the T channel, as
   self-contained HTML with no script: a CSS animation of each stroke and a
   *Replay* control. Pauses between strokes are kept but capped at

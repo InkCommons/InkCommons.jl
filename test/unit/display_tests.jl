@@ -285,3 +285,32 @@ end
     @test_throws ArgumentError sidebyside(a, b; labels=["one"])
     @test sidebyside(a; animate=true).animated
 end
+
+@testitem "Colours as CSS strings, symbols or Colorants" tags = [:unit, :display] setup = [
+    DisplayFixtures
+] begin
+    using InkCommons: XML
+    using ColorTypes: RGB, RGBA, Gray
+    using Colors: @colorant_str, HSL, Lab
+    css = InkCommons._css
+    @test css("navy") == "navy" && css(:ivory) == "ivory"
+    @test css(RGB(1, 0, 0)) == "#ff0000"
+    @test css(colorant"steelblue") == "#4682b4"
+    @test css(Gray(0.5)) == "#808080"
+    @test css(RGBA(0, 0, 1, 0.25)) == "rgba(0,0,255,0.25)"
+    @test css(HSL(120, 1, 0.25)) == "#008000"
+    @test css(Lab(53.24, 80.09, 67.2)) == "#ff0000"
+    @test_throws ArgumentError css(42)
+
+    ink = DisplayFixtures.synthetic("ecole-la-plume")
+    a = render(ink; color=colorant"navy", background=colorant"ivory", ruling=:lines)
+    b = render(ink; color="#000080", background="#fffff0", ruling=:lines)
+    @test a.svg == b.svg
+    svg = DisplayFixtures.root(a.svg)
+    @test DisplayFixtures.attr(first(DisplayFixtures.elements(svg, "rect")), "fill") ==
+        "#fffff0"
+    groups = DisplayFixtures.elements(svg, "g")
+    # The ruling takes the ink colour on a background.
+    @test all(g -> DisplayFixtures.attr(g, "stroke") == "#000080", groups)
+    @test_throws ArgumentError render(ink; color=1)
+end
