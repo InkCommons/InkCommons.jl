@@ -121,6 +121,15 @@ report = compare(sheared, Ecole(); engine = recorded("truth-lit-sheared"))
 render(sheared, report)
 ```
 
+The colours of results are keywords, given like `color`: `boxcolor` for
+readings, `minorcolor` and `majorcolor` for gesture findings. The
+defaults come from the Okabe-Ito palette, readable with colour vision
+deficiencies.
+
+```@example nb
+render(sheared, report; minorcolor = colorant"mediumpurple", majorcolor = :crimson)
+```
+
 Ink returned by [`synthesize`](@ref) is an `Ink` and displays directly.
 [`sidebyside`](@ref) draws several inks at the same scale, aligned on
 their baselines, for example a writer's ink next to a school hand:

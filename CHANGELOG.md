@@ -22,6 +22,9 @@ registered nor tagged.
   `Lab`), through the package extension `InkCommonsColorTypesExt`, loaded
   with ColorTypes.jl only: no new dependency. Symbols such as `:ivory`
   name CSS colours.
+- The colours of results are keywords: `render(ink, r::Recognition;
+  boxcolor)` and `render(ink, report::GestureReport; minorcolor,
+  majorcolor)`, with the Okabe-Ito blue, orange and vermilion as defaults.
 
 ### Fixed
 

@@ -156,3 +156,4 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | DIS-013 | Must | 0.0.7 | The documentation and tests of the display shall use synthetic ink only. |
 | DIS-014 | Won't | 0.0.7 | The display will not load scripts, styles or fonts from the network. |
 | DIS-015 | Should | Unreleased | Where ColorTypes.jl is loaded, `render` shall accept any `Colorant` as `color` or `background`, with no dependency of the package on it. |
+| DIS-016 | Could | Unreleased | When `render(ink, result)` is given `boxcolor`, `minorcolor` or `majorcolor`, the package shall draw the boxes, labels and finding highlights of the result in those colours instead of the Okabe-Ito defaults. |

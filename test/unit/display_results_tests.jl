@@ -89,3 +89,36 @@ end
     @test all(t -> haskey(letters(p), t), texts)
     @test_throws ArgumentError render(p; columns=0)
 end
+
+@testitem "Result colours are configurable" tags = [:unit, :display] setup = [
+    DisplayFixtures, StubGesture
+] begin
+    using InkCommons: XML
+    using Colors: @colorant_str
+    ink = DisplayFixtures.synthetic("ecole-la-plume")
+    r = Recognition{TextContent}([1, 2, 3], [TextCandidate("La plume", 0.9, TextSpan[])])
+    attrs(svg, tag, name) = [
+        DisplayFixtures.attr(e, name) for
+        e in DisplayFixtures.elements(DisplayFixtures.root(svg), tag)
+    ]
+    @test attrs(render(ink, r).svg, "rect", "stroke") == ["#0072b2"]
+    purple = render(ink, r; boxcolor=colorant"purple").svg
+    @test attrs(purple, "rect", "stroke") == ["#800080"]
+    @test attrs(purple, "text", "fill") == ["#800080"]
+    @test render(ink, r; boxcolor=:purple).svg != render(ink, r).svg
+    @test_throws ArgumentError render(ink, r; boxcolor=3)
+
+    sheared = StubGesture.ink("lit-sheared")
+    report = compare(sheared, Ecole(); engine=StubGesture.StubComparer("truth-lit-sheared"))
+    @test all(f -> f.severity === :minor, last.(findings(report)))
+    svg = render(sheared, report; minorcolor=:teal, majorcolor=colorant"crimson").svg
+    highlights = filter(
+        g -> DisplayFixtures.attr(g, "stroke-opacity") == "0.45",
+        DisplayFixtures.elements(DisplayFixtures.root(svg), "g"),
+    )
+    @test all(g -> DisplayFixtures.attr(g, "stroke") == "teal", highlights)
+    # The legend shows both swatches.
+    fills = attrs(svg, "rect", "fill")
+    @test "#dc143c" in fills && "teal" in fills
+    @test_throws ArgumentError render(sheared, report; majorcolor=nothing)
+end

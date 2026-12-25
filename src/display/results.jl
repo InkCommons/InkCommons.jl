@@ -18,19 +18,16 @@ function _strokes_box(ink::Ink, strokes)
     return _bbox(ink, [StrokeRange(i, 1:typemax(Int)) for i in strokes])
 end
 
-function _recognition_layers!(layers, ink::Ink, r::Recognition, size)
+function _recognition_layers!(layers, ink::Ink, r::Recognition, size, color)
     c = best(r)
     c === nothing && return layers
     words = c isa TextCandidate ? [s for s in c.spans if s.kind === :word] : TextSpan[]
     if isempty(words)
         box = _strokes_box(ink, r.strokes)
         box === nothing && return layers
-        push!(layers, _Box(box, _OKABE_ITO_BLUE, false))
+        push!(layers, _Box(box, color, false))
         push!(
-            layers,
-            _Label(
-                box.xmin, box.ymin - 0.5size, _reading(c), size, _OKABE_ITO_BLUE, "start"
-            ),
+            layers, _Label(box.xmin, box.ymin - 0.5size, _reading(c), size, color, "start")
         )
         return layers
     end
@@ -39,44 +36,44 @@ function _recognition_layers!(layers, ink::Ink, r::Recognition, size)
         box = _bbox(ink, s.ink)
         box === nothing && continue
         text = String(chars[intersect(s.chars, eachindex(chars))])
-        push!(layers, _Box(box, _OKABE_ITO_BLUE, false))
-        push!(
-            layers,
-            _Label(box.xmin, box.ymin - 0.5size, text, size, _OKABE_ITO_BLUE, "start"),
-        )
+        push!(layers, _Box(box, color, false))
+        push!(layers, _Label(box.xmin, box.ymin - 0.5size, text, size, color, "start"))
     end
     return layers
 end
 
 """
-    render(ink, r::Recognition; kwargs...) -> Rendering
+    render(ink, r::Recognition; boxcolor, kwargs...) -> Rendering
 
 Draw `ink` with the reading `r` made from it: a box and the recognised
 text over each word when the best candidate links words to the ink, over
 the whole reading otherwise. A formula is labelled with its LaTeX. For a
 page read with [`Auto`](@ref), every text line and formula is drawn this
-way, and drawings get a dashed box. The keywords are those of
-[`render`](@ref).
+way, and drawings get a dashed box. `boxcolor` is the colour of the boxes
+and labels (Okabe-Ito blue `"#0072b2"` by default), given like the
+`color` of [`render`](@ref): a CSS string, a `Symbol` or a `Colorant`.
+The other keywords are those of [`render`](@ref).
 
 ```julia
 r = recognize(ink, TextContent())
 render(ink, r)
 ```
 """
-function render(ink::Ink, r::Recognition; kwargs...)
+function render(ink::Ink, r::Recognition; boxcolor=_OKABE_ITO_BLUE, kwargs...)
     _haspoints(ink) || throw(ArgumentError("nothing to render: the ink has no point"))
+    color = _css(boxcolor)
     layers = _Layer[_InkLayer(ink, 0.0, 0.0)]
     size = _label_size(ink)
     if r isa Recognition{Auto}
         for region in r.regions
-            _recognition_layers!(layers, ink, region, size)
+            _recognition_layers!(layers, ink, region, size, color)
         end
         for d in r.drawings
             box = _strokes_box(ink, d)
-            box === nothing || push!(layers, _Box(box, _OKABE_ITO_BLUE, true))
+            box === nothing || push!(layers, _Box(box, color, true))
         end
     else
-        _recognition_layers!(layers, ink, r, size)
+        _recognition_layers!(layers, ink, r, size, color)
     end
     return _rendering(layers; title=_title(ink), kwargs...)
 end
@@ -86,14 +83,16 @@ function _severity(l::LetterReport)
     return :minor
 end
 
-_severity_color(s::Symbol) = s === :major ? _OKABE_ITO_VERMILLION : _OKABE_ITO_ORANGE
 _kind_text(k::Symbol) = replace(String(k), '_' => ' ')
 
 """
-    render(ink, report::GestureReport; kwargs...) -> Rendering
+    render(ink, report::GestureReport; minorcolor, majorcolor, kwargs...) -> Rendering
 
 Draw `ink` with the letters of a gesture comparison that have findings
-highlighted, in orange for minor and vermilion for major findings, and a
+highlighted, in `minorcolor` for minor and `majorcolor` for major
+findings (Okabe-Ito orange `"#e69f00"` and vermilion `"#d55e00"` by
+default, readable with colour vision deficiencies; a CSS string, a
+`Symbol` or a `Colorant`), and a
 legend that lists each letter with the kinds of its findings. Withheld
 letters are not highlighted: they have no finding. `report` must come from
 `compare(ink, hand; …)` on this ink. The keywords are those of
@@ -104,8 +103,16 @@ report = compare(ink, Ecole(); text = "lune")
 render(ink, report)
 ```
 """
-function render(ink::Ink, report::GestureReport; kwargs...)
+function render(
+    ink::Ink,
+    report::GestureReport;
+    minorcolor=_OKABE_ITO_ORANGE,
+    majorcolor=_OKABE_ITO_VERMILLION,
+    kwargs...,
+)
     _haspoints(ink) || throw(ArgumentError("nothing to render: the ink has no point"))
+    colors = (minor=_css(minorcolor), major=_css(majorcolor))
+    _severity_color(s::Symbol) = s === :major ? colors.major : colors.minor
     layers = _Layer[]
     flagged = [l for l in report.letters if !isempty(l.findings)]
     for l in flagged
