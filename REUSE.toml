@@ -45,3 +45,11 @@ path = "test/fixtures/recognition/*.json"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Sébastien Celles"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Synthesis parity documents of the native reference (the synthesize
+# example of crates/capi), compared exactly: no comment is added.
+path = "test/fixtures/synthesis/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

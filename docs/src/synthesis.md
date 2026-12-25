@@ -100,3 +100,20 @@ recognition, and `synthesize` reports that it predates synthesis.
 `InkCommons.request(engine, :synthesize, request)`, like recognition; the
 `engine` keyword (by default [`NativeSynthesizer`](@ref)) lets tests stand
 in for it.
+
+## Parity with the native engine
+
+The engine tests compare `synthesize` with the `synthesize` example of
+`crates/capi`, built from the same recognition commit, on synthetic texts:
+each hand, two-paragraph text longer than 128 characters, narrow line widths
+and an English text. The expected documents in `test/fixtures/synthesis`
+come from
+
+```sh
+cargo build --release -p inkcommons-capi --example synthesize   # in the recognition repository
+just parity-synthesis path/to/target/release/examples/synthesize path/to/libinkcommons.so
+```
+
+The continuous integration regenerates them with the pinned commit and
+fails on any difference. The engine export of one line also equals the
+synthetic samples of the recognition tests.

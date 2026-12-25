@@ -67,3 +67,11 @@ parity-recognition inkrec lib:
     julia +{{current}} --project=. scripts/recognition_parity.jl {{inkrec}}
     git diff --exit-code -- test/fixtures/recognition
     INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'
+
+# Regenerate the synthesis parity fixtures with the `synthesize` example of
+# crates/capi built at the recognition commit of the engine CI job, then run
+# the engine tests with the C interface library `lib` of the same build
+parity-synthesis example lib:
+    julia +{{current}} --project=. scripts/synthesis_parity.jl {{example}}
+    git diff --exit-code -- test/fixtures/synthesis
+    INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'

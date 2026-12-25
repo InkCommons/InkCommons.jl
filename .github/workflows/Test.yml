@@ -58,10 +58,11 @@ jobs:
           julia --project=test/jet test/jet/runjet.jl
 
   engine:
-    # Recognition against the native engine: build the C interface library
-    # (crates/capi) and the inkrec command line of inkcommons-recognition at
-    # a pinned commit, check that the parity fixtures equal what inkrec
-    # prints now, then run the engine tests with INKCOMMONS_LIB. Replaced by
+    # Recognition and synthesis against the native engine: build the C
+    # interface library (crates/capi), its synthesize example and the inkrec
+    # command line of inkcommons-recognition at a pinned commit, check that
+    # the parity fixtures equal what inkrec and the example print now, then
+    # run the engine tests with INKCOMMONS_LIB. Replaced by
     # lazy artifacts once the library has a release (ADR 0001).
     name: Engine - Julia ${{ matrix.version }}
     runs-on: ubuntu-latest
@@ -71,7 +72,7 @@ jobs:
       matrix:
         version: ["1.10", "1.13"]
     env:
-      RECOGNITION_COMMIT: f8dac2a99b0221fe40720cda683d319a4fe95ba0
+      RECOGNITION_COMMIT: 992176a3211d9d97db5ff698f60b317a3d1ce1bb
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -85,7 +86,9 @@ jobs:
           workspaces: recognition -> target
       - name: Build the engine library and inkrec
         working-directory: recognition
-        run: cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
+        run: |
+          cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
+          cargo build --locked --release -p inkcommons-capi --example synthesize
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -99,6 +102,10 @@ jobs:
         run: |
           julia --project=. scripts/recognition_parity.jl recognition/target/release/inkrec
           git diff --exit-code -- test/fixtures/recognition
+      - name: Synthesis fixtures equal the current native reference
+        run: |
+          julia --project=. scripts/synthesis_parity.jl recognition/target/release/examples/synthesize
+          git diff --exit-code -- test/fixtures/synthesis
       - name: Engine tests
         env:
           INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so
