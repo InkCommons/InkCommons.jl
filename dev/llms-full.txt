@@ -6,9 +6,10 @@
 # InkCommons.jl
 
 InkCommons.jl is the Julia entry point to the InkCommons ink and gesture
-tools. Its core is pure Julia. Later milestones add metrics, recognition,
-synthesis, gesture comparison and graphometry; see the
-[roadmap](generated/ROADMAP.md) and the [API design](design.md).
+tools. Its core is pure Julia. With the native engine library it adds
+recognition, synthesis, gesture comparison and style profiles
+(graphometry); see the [roadmap](generated/ROADMAP.md) and the
+[API design](design.md).
 
 ## Installation
 
@@ -686,6 +687,147 @@ finding, and their measurements may differ only in the last bits (to 1e-9
 relative): floating-point results vary between platforms, and the engine
 tests use the same tolerance.
 
+<!-- page: Style profiles (https://inkcommons.github.io/InkCommons.jl/dev/graphometry/) -->
+
+# Style profiles
+
+A style profile measures how someone writes: slant, proportions, spacing,
+baseline, letter forms, joins and marks, and timing and pressure when the
+ink has them. [`profile`](@ref) builds one writer's profile from lines of
+their ink, [`population`](@ref) pools several writers, [`compare`](@ref)
+places one writer in a population, and [`synthesize`](@ref) writes new text
+in a profile's style. Everything runs locally in the native engine library
+(`crates/graphometry` through `crates/capi` of the recognition repository,
+ADR 0043 and ADR 0048). Read [Privacy](privacy.md) first: an individual
+profile is personal data.
+
+The examples on this page use synthetic writers only: the lines of each
+writer are written by the cursive engine with one school hand.
+
+```julia
+using InkCommons
+
+texts = ["le chat boit du lait", "une maison bleue", "il fait beau ce matin",
+         "la plume et le cahier", "bonjour mon ami", "elle lit un livre"]
+writer(hand, seed) = [synthesize(t, hand; seed = seed + i) for (i, t) in enumerate(texts)]
+
+p = profile(writer(Ecole(), 100))        # a synthetic writer
+measures(p)["word.slant"]["within"]      # mean and spread over the lines
+
+hands = (Ecole(), Traditionnelle(), Anglaise1900(), Ecriture2013A(), Connected())
+pop = population([profile(writer(h, 100k)) for (k, h) in enumerate(hands)])
+c = compare(profile(writer(Everyday(), 600)), pop)
+c["measures/word.slant"]                 # value, z-score and percentile
+
+ink = synthesize("bonjour", p; seed = 3) # new ink in the profile's style
+```
+
+## Building a profile
+
+`profile(samples; texts)` takes one [`Ink`](@ref) per line and the text of
+each line (by default the `truth` annotation of each ink). Each line is
+aligned to its text with the published text model, which finds the ink of
+every letter; the default engine downloads the model on first use (see
+[Recognition](recognition.md)). The lines are then measured together. A
+line that cannot be aligned still gives its line and word measures, and
+`p.document["input"]["alignment"]` is `"forced"` when at least one line was
+aligned, `"none"` otherwise.
+
+Measures need enough ink: a summary has the status `"ok"` only from 5
+samples (5 lines for a per-line measure, 5 instances of a letter or a
+join). Otherwise its status is `"low_n"` or `"unavailable"`, with the
+reason, and never a guessed value.
+
+`created` is the month (`"YYYY-MM"`) and no day is ever stored. `seed` and
+`bootstrap` set the confidence intervals. The same lines and settings
+always give the same profile.
+
+## What a profile holds
+
+A [`StyleProfile`](@ref) is one document of the `inkcommons-style-profile`
+format, version 1, kept losslessly in `p.document`, with the fields the
+package acts on: `scope` (`:individual` or `:population`), `catalogue`,
+`created`, `classification` and `publishable`. It holds summaries only: no
+ink, no text and no per-line values.
+
+- [`measures`](@ref): scalar measures by name, such as `"word.slant"`,
+  `"letter.ascender_ratio"` or `"line.baseline_sd"`, each with `status`,
+  `kind`, `unit`, `n` and, when measured, `within` (mean and spread over
+  the samples) and a bootstrap `estimate`.
+- [`letters`](@ref): letter forms by letter, with allographs, their
+  frequency, geometry (height, width and baseline offset in x-heights),
+  stroke count and stroke shapes.
+- [`joins`](@ref): joins by letter pair or letter class pair, with the
+  connection rate and the entry and exit heights.
+
+All three return copies. Lengths are in x-height units.
+
+## Populations
+
+`population(profiles)` pools the individual profiles of distinct writers.
+Every summary gets its spread `between` writers, next to the mean
+`within` them, and `pop.writers` counts the writers behind each element.
+A population is publishable only from 5 writers: `pop.exported` is then
+the form that may leave the machine, with every element measured by fewer
+than 5 writers reduced to its status, and `nothing` otherwise. The pooled
+`pop.profile` keeps those elements, so it stays in memory; `write` only
+ever writes `pop.exported`.
+
+## Comparing a writer with a population
+
+`compare(p, pop)` returns, for every measure the population summarises
+between writers and the writer has measured, a [`MeasureComparison`](@ref)
+by path (`"measures/word.slant"`, `"joins/an/p_connect"`, ...):
+
+- `value`: the writer's mean;
+- `z`: the z-score against the between-writer distribution, or `nothing`
+  when the writers do not vary;
+- `percentile`: the share of the population's writers below the value, in
+  percent, ties counted half.
+
+With a population built in the session, the engine computes both from the
+writers' profiles, which [`population`](@ref) keeps in memory
+(`pop.members`). A population read from a file keeps no writer's values:
+`compare` then computes the z-scores from its between-writer summaries
+and leaves the percentiles at `nothing`. The writer may or may not be one
+of the population's writers.
+
+A z-score describes a difference, not a quality: a writer far from a
+population writes differently from it, not worse.
+
+## Files
+
+```julia
+write(path, p)                         # mode 600; refused inside a git work tree
+p = read(path, StyleProfile)
+write(path, pop)                       # the exported form, publishable populations only
+pop = read(path, PopulationProfile)
+```
+
+Files are checked against the schema `style-profile.v1.json` of the
+recognition repository, vendored in the package. `read` throws an
+`ArgumentError` for a document that is not a valid profile. `write` writes
+sorted keys, so a profile always gives the same bytes, and refuses a path
+inside a git work tree unless `force = true`.
+
+## Synthesis in a profile's style
+
+`synthesize(text, p::StyleProfile; seed)` fits the cursive engine to the
+profile and writes the text with the line wrapping, seeds and InkML output
+of the school hands (see [Synthesis](synthesis.md)). The `hand` annotation
+is `style-profile`: it never names a writer. Ink written from an
+individual profile imitates that writer, so it is personal data like the
+profile. Only a publishable population may be used for ink that leaves
+the machine.
+
+## Parity
+
+The tests compare every result with the `style` example of
+`crates/capi`, the native reference, on six synthetic writers: their
+profiles, the population of the first five, the comparison of two writers
+with it, and synthesis from a profile and from the population (`just
+parity-graphometry`).
+
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
 # API design
@@ -733,7 +875,7 @@ call, request)` on an `AbstractEngine`, so tests and other back ends can
 stand in for the native `Engine`. See [Recognition](recognition.md) for the
 implemented API.
 
-## Synthesis (0.0.4, implemented for school hands)
+## Synthesis (0.0.4 and 0.0.6, implemented)
 
 ```julia
 abstract type SchoolHand end
@@ -798,7 +940,7 @@ measurements, stroke matches and `GestureFinding`s. Abstentions are
 statuses, never empty findings presented as good handwriting. See
 [Gesture comparison](gesture.md) for the implemented API.
 
-## Graphometry (0.0.6)
+## Graphometry (0.0.6, implemented)
 
 ```julia
 p = profile(samples; texts)          # -> StyleProfile (inkcommons-style-profile v1)
@@ -812,15 +954,30 @@ write("writer.json", p)              # mode 600, refused inside a git work tree
 `compare` is one generic function: its methods for `(Ink, SchoolHand)` and
 `(StyleProfile, PopulationProfile)` answer the same question, "how does this
 writing differ from that reference", for different inputs. See
+[Style profiles](graphometry.md) for the implemented API and
 [Privacy](privacy.md) for the safeguards.
+
+- The C interface stays thin (recognition ADR 0048): profiles cross it as
+  JSON, unchanged, and the measures, the alignment, the pooling rules and
+  the fit stay in `crates/graphometry`. Their fixes reach the package with
+  a new engine build, without API changes.
+- A `PopulationProfile` holds the pooled `StyleProfile`, its exported form
+  (or `nothing` below five writers), the writer count per element and the
+  member profiles, kept in memory only so that `compare` gives
+  percentiles. A population read from a file has only its exported form:
+  `compare` gives z-scores from its between-writer summaries, without
+  percentiles.
+- Files are validated against the schema with a small validator of the
+  JSON Schema 2020-12 keywords the schema uses; an unknown keyword is an
+  error, so a schema update cannot be half-checked.
 
 <!-- page: Privacy (https://inkcommons.github.io/InkCommons.jl/dev/privacy/) -->
 
 # Privacy
 
 Handwriting is personal data: a style profile can identify its writer. The
-graphometry functions (milestone 0.0.6) follow these rules, and the
-rest of the package already follows the first one.
+style profile functions ([Style profiles](graphometry.md)) follow these
+rules, and the rest of the package follows the first one.
 
 - **Local only.** The package never uploads ink, profiles or results, and
   it never fetches data referenced by an InkML document. Recognition runs
@@ -829,14 +986,28 @@ rest of the package already follows the first one.
   checks, on first use (see [Recognition](recognition.md)); no ink, text
   or result is sent with it. Synthesis needs no model and no network.
   Gesture reports are computed on the machine too; they hold the text and
-  links to the writer's ink, so treat them like the ink.
-- **Private files.** `write(path, p::StyleProfile)` creates the file with
-  mode `600` (owner read and write only).
-- **No accidental commits.** `write(path, p::StyleProfile)` refuses a path
-  inside a git work tree unless the call passes `force = true`.
-- **Publishable populations only.** A `PopulationProfile` is marked
-  publishable only when it pools at least five writers. Individual style
-  profiles are never publishable.
+  links to the writer's ink, so treat them like the ink. Style profiles,
+  populations and comparisons are computed on the machine as well; the
+  only network access of `profile` is the same pinned model download, for
+  the text-to-ink alignment.
+- **Summaries only.** A style profile holds summaries: no ink, no text, no
+  per-line values, no names or paths, and the month of creation without
+  the day. It still describes one writer, so it is personal data.
+- **Private files.** `write(path, p::StyleProfile)` and
+  `write(path, pop::PopulationProfile)` create the file with mode `600`
+  (owner read and write only), through a temporary file in the same
+  directory, and check the document against the schema first.
+- **No accidental commits.** `write` refuses a path inside a git work tree
+  unless the call passes `force = true`.
+- **Publishable populations only.** A `PopulationProfile` is publishable
+  only when it pools at least five writers. Only its exported form is
+  written, with every element measured by fewer than five writers reduced
+  to its status; the pooled profile and the writers' own profiles
+  (`pop.members`) stay in memory. Individual style profiles are never
+  publishable.
+- **Ink in a writer's style.** `synthesize(text, p::StyleProfile)` from an
+  individual profile imitates that writer: treat the ink as personal data.
+  Ink to publish comes only from a publishable population.
 - **Synthetic examples.** Documentation, tests and examples use synthetic
   writers only, such as the school hands of the InkCommons cursive engine.
 - **Pseudonymous keys.** The InkML `hand` annotation holds a synthetic hand
@@ -846,9 +1017,12 @@ rest of the package already follows the first one.
 These rules follow the decision on graphometry of the InkCommons
 recognition project (ADR 0043).
 
-<!-- page: Reference (https://inkcommons.github.io/InkCommons.jl/dev/api/) -->
+<!-- page: Core (https://inkcommons.github.io/InkCommons.jl/dev/api/) -->
 
-# Reference
+# Reference: core
+
+The pure-Julia core: ink types, InkML, geometry and metrics. The functions
+that run in the native engine are in [Reference: engine](api-engine.md).
 
 
 ```julia
@@ -857,7 +1031,7 @@ InkCommons
 
 Julia entry point to the InkCommons ink and gesture tools.
 
-The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition, synthesis and gesture comparison run in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of the later phase (graphometry).
+The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition, synthesis, gesture comparison and style profiles (graphometry) run in the native engine library, loaded on first use from `INKCOMMONS_LIB`.
 
 
 ---
@@ -866,7 +1040,7 @@ The pure-Julia core holds the ink types, the InkML reader and writer for the Ink
 AbstractEngine
 ```
 
-A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page` (recognition), `:synthesize` (synthesis) or `:gesture` (gesture comparison), with requests and replies as dictionaries of the JSON of the C interface.
+A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page` (recognition), `:synthesize` (synthesis), `:gesture` (gesture comparison), `:profile` or `:population` (style profiles), with requests and replies as dictionaries of the JSON of the C interface.
 
 
 ---
@@ -1243,6 +1417,19 @@ One symbol of a formula reading: its LaTeX `label`, `score`, stroke ranges `ink`
 ---
 
 ```julia
+MeasureComparison
+```
+
+One measure of a writer against a population, from [`compare`](@ref):
+
+  * `value`: the writer's mean;
+  * `z`: its z-score against the between-writer distribution of the population, or `nothing` when the writers do not vary;
+  * `percentile`: the share of the population's writers below it, in percent (ties counted half), or `nothing` for a population read from a file, which keeps no writer's values.
+
+
+---
+
+```julia
 ModelBundle
 ```
 
@@ -1264,7 +1451,7 @@ Identity of the model that produced a reading.
 NativeLibrary()
 ```
 
-The native library without any model: enough for page analysis, for [`synthesize`](@ref) and for [`compare`](@ref) with given truth spans, none of which needs a model file. It answers `:page`, `:synthesize` and `:gesture`.
+The native library without any model: enough for page analysis, for [`synthesize`](@ref), for [`compare`](@ref) with given truth spans and for [`population`](@ref), none of which needs a model file. It answers `:page`, `:synthesize`, `:gesture` and `:population`.
 
 
 ---
@@ -1281,6 +1468,22 @@ One ink sample: coordinates `x` and `y`, and the optional time `t`, `pressure` a
 julia> Point(1, 2; t = 10, pressure = 0.5)
 Point(1.0, 2.0, 10.0, 0.5, nothing)
 ```
+
+
+---
+
+```julia
+PopulationProfile
+```
+
+A population of writers pooled from individual [`StyleProfile`](@ref)s by [`population`](@ref), or read from a file with `read(path, PopulationProfile)`.
+
+# Fields
+
+  * `profile`: the pooled [`StyleProfile`](@ref) (scope `:population`). Built by [`population`](@ref), it keeps the values of elements measured by fewer than 5 writers, so it stays in memory: only `exported` is ever written.
+  * `exported`: the publishable form of the population (elements measured by fewer than 5 writers reduced to their status), or `nothing` below 5 writers.
+  * `writers`: per element path (such as `"measures/word.slant"`), the number of writers who measured it. Empty for a population read from a file.
+  * `members`: the individual profiles of the writers, kept in memory only (never written) so that [`compare`](@ref) can give percentiles. Empty for a population read from a file.
 
 
 ---
@@ -1418,6 +1621,28 @@ StrokeRange(stroke, points)
 ```
 
 A stroke link: the samples `points` (a range of 1-based sample indices) of stroke number `stroke` (1-based, in `strokes(ink)` order) of the ink that was read.
+
+
+---
+
+```julia
+StyleProfile(document::AbstractDict)
+```
+
+A handwriting style profile in the format `inkcommons-style-profile` version 1 (`schema/style-profile.v1.json` of the recognition repository): measures of how one writer writes, or of a population of writers. No ink, no text and no per-sample values are kept, only summaries.
+
+The constructor checks `document` against the schema and throws an `ArgumentError` when it is not a valid profile. Build one with [`profile`](@ref), read one with `read(path, StyleProfile)`.
+
+# Fields
+
+  * `scope`: `:individual` (one writer) or `:population`.
+  * `catalogue`: the measure catalogue, such as `"inkcommons-graphometry-measures/1"`.
+  * `created`: the month of creation, `"YYYY-MM"`.
+  * `classification`: `:personal` (an individual profile) or `:aggregate`.
+  * `publishable`: whether the profile may leave the machine (a population of at least 5 writers).
+  * `document`: the whole profile as JSON (`Dict{String,Any}`).
+
+An individual profile is personal data: keep it on the writer's machine. See also [`measures`](@ref), [`letters`](@ref), [`joins`](@ref), [`population`](@ref), [`compare`](@ref), [`synthesize`](@ref).
 
 
 ---
@@ -1608,6 +1833,15 @@ findings(report)       # letter index => GestureFinding
 abstentions(report)    # letters the comparison withheld
 ```
 
+```julia
+compare(p::StyleProfile, pop::PopulationProfile; engine=NativeLibrary())
+    -> Dict{String,MeasureComparison}
+```
+
+Place one writer's individual profile in a population: for every measure the population summarises between writers and the writer has measured, the writer's value, z-score and percentile, by path (such as `"measures/word.slant"` or `"joins/an/p_connect"`). The writer may or may not be one of the population's writers.
+
+With a population built by [`population`](@ref) in this session, the native engine gives z-scores and percentiles. With a population read from a file, the z-scores are computed from its between-writer means and spreads, and the percentiles are `nothing`.
+
 
 ---
 
@@ -1710,10 +1944,35 @@ The findings of the report, as pairs of the letter index (from 1) and the findin
 ---
 
 ```julia
+joins(p) -> Dict{String,Any}
+```
+
+The joins of a style profile, by letter pair (such as `"an"`) or letter class pair (such as `"ascender>body"`): connection rate, entry and exit heights, with the class a pair falls back to when it has too few instances. A copy of that section of the profile.
+
+
+---
+
+```julia
 letters(report::GestureReport) -> Vector{LetterReport}
 ```
 
 The letters of the report, one per character of its text.
+
+```julia
+letters(p::StyleProfile) -> Dict{String,Any}
+letters(pop::PopulationProfile) -> Dict{String,Any}
+```
+
+The letter forms of a style profile, by letter: allographs with their frequency, geometry (height, width, baseline offset in x-heights), stroke count and stroke shapes. A copy of that section of the profile.
+
+
+---
+
+```julia
+measures(p) -> Dict{String,Any}
+```
+
+The scalar measures of a [`StyleProfile`](@ref) or [`PopulationProfile`](@ref), by name (such as `"word.slant"`): each a summary with `status` (`"ok"` when there is enough ink), `kind`, `unit`, `n` and, when measured, `within` (`mean`, `sd` over the samples) and, for a population, `between` (over the writers). A copy: changing it does not change the profile.
 
 
 ---
@@ -1756,6 +2015,15 @@ Express `ink` in x-height units with the estimated [`xheight`](@ref), with the o
 ---
 
 ```julia
+nwriters(pop::PopulationProfile) -> Int
+```
+
+The number of writers pooled in `pop`.
+
+
+---
+
+```julia
 pathlength(stroke) -> Float64
 pathlength(ink) -> Float64
 ```
@@ -1766,11 +2034,48 @@ Length of the pen-down path: the sum of the distances between consecutive points
 ---
 
 ```julia
+population(profiles; created, engine=NativeLibrary()) -> PopulationProfile
+```
+
+Pool individual style profiles of distinct writers into a population: every measure gets its mean within writers and its spread between writers. `created` is the month `"YYYY-MM"` (this month by default).
+
+The population is publishable (`pop.exported` is not `nothing`) only from 5 writers; elements measured by fewer writers keep only their status in the exported form. All profiles must come from the same measure catalogue. Runs locally, without any model.
+
+See also [`compare`](@ref), [`nwriters`](@ref).
+
+
+---
+
+```julia
 pressurerange(stroke) -> Union{Tuple{Float64,Float64},Nothing}
 pressurerange(ink) -> Union{Tuple{Float64,Float64},Nothing}
 ```
 
 Smallest and largest pressure (`F` channel). `nothing` without pressure.
+
+
+---
+
+```julia
+profile(samples; texts=nothing, language=nothing, created, seed=nothing,
+        bootstrap=nothing, engine=default_engine()) -> StyleProfile
+```
+
+Measure the handwriting style of one writer from lines of their ink.
+
+`samples` is a vector of [`Ink`](@ref), one line each, and `texts` the text of each line (by default the `truth` annotation of each ink). Each line is aligned to its text by the engine's text model, which finds the ink of every letter, then the lines are measured together: slant, proportions, spacing, baseline, letter forms, joins, marks and, when the ink has them, timing and pressure. Lines that cannot be aligned still give the line and word measures; `p.document["input"]["alignment"]` is `"forced"` when at least one line was aligned, `"none"` otherwise.
+
+`language` (such as `"fr"`) applies to every line; by default each ink's `language` annotation is used. `created` is the month `"YYYY-MM"` (this month by default; no day is ever stored). `seed` and `bootstrap` set the confidence intervals (1 and 200 by default).
+
+Everything runs locally: the ink never leaves the machine. The result is an individual profile, personal data of the writer. The same samples and settings always give the same profile.
+
+# Examples
+
+```julia
+lines = [synthesize(t, Ecole(); seed=i) for (i, t) in enumerate(texts)]
+p = profile(lines)        # a synthetic writer
+measures(p)["word.slant"]["within"]["mean"]
+```
 
 
 ---
@@ -1894,6 +2199,15 @@ write("bonjour.inkml", ink)
 
 See also [`SchoolHand`](@ref), [`SCHOOL_HANDS`](@ref).
 
+```julia
+synthesize(text, p::StyleProfile; seed, language="fr", linewidth=nothing,
+           linespacing=nothing, engine=NativeLibrary()) -> Ink
+```
+
+Write `text` in the style of a profile: the cursive engine is fitted to the profile's measures (slant, proportions, spacing, joins, letter forms) and writes the text as with a [`SchoolHand`](@ref), with the same wrapping, seeds and InkML profile v1 output. The `hand` annotation is `style-profile`; it never names a writer. Line spacing defaults to the profile's own.
+
+Ink written from an individual profile imitates that writer: it is personal data like the profile. Only a publishable population may be used for ink that leaves the machine.
+
 
 ---
 
@@ -1940,6 +2254,14 @@ xheight(ink) -> Union{Float64,Nothing}
 Estimated x-height: the median vertical extent of the body letters `a c e i m n o r s u v w x z` (accented forms included) of the `truth` annotation, measured on their ink in the truth alignment of the `inkcommons-profile` annotation. Only the main ink range of each letter (the one with the most samples) counts, which leaves out the dot of the i and accents. `nothing` without truth, alignment or body letter; an alignment is cleared by operations that change points, so measure first.
 
 Throws an `ArgumentError` when the alignment points outside the ink.
+
+<!-- page: Engine (https://inkcommons.github.io/InkCommons.jl/dev/api-engine/) -->
+
+# Reference: engine
+
+Recognition, synthesis, gesture comparison and style profiles, which run
+in the native engine library. The core types are in
+[Reference: core](api.md).
 
 <!-- page: Roadmap (https://inkcommons.github.io/InkCommons.jl/dev/generated/ROADMAP/) -->
 
@@ -2156,7 +2478,7 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
 | SYN-001 | Must | 0.0.4 | When given a text, a school hand and a seed, the package shall synthesise the same ink for the same inputs. |
-| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style through the graphometry fit of the engine. |
 | SYN-003 | Must | 0.0.4 | The package shall provide one `SchoolHand` type per hand of the cursive engine, mapped to the engine name of that hand. |
 | SYN-004 | Must | 0.0.4 | When the text is longer than one line, the package shall wrap it into lines of at most `linewidth` characters, keeping newlines, and write line `i` with the seed `seed + i`. |
 | SYN-005 | Must | 0.0.4 | The package shall return an `Ink` of the InkML profile v1 with the text as truth, a truth span for every letter and the strokes in the hand's stroke order. |
@@ -2174,13 +2496,18 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| GRA-001 | Must | 0.0.6 | When `profile(samples; texts)` is called, the package shall return a `StyleProfile` in the `inkcommons-style-profile` version 1 format. |
-| GRA-002 | Must | 0.0.6 | The package shall read and write style profiles and validate them against the schema. |
+| GRA-001 | Must | 0.0.6 | When `profile(samples; texts)` is called, the package shall align each line to its text with the engine's text model and return a `StyleProfile` in the `inkcommons-style-profile` version 1 format, built by the graphometry crate of the engine. |
+| GRA-002 | Must | 0.0.6 | The package shall read and write style profiles and validate them against the schema `style-profile.v1.json`. |
 | GRA-003 | Must | 0.0.6 | When writing a style profile, the package shall create the file with mode `600`. |
 | GRA-004 | Must | 0.0.6 | If the target path of a style profile is inside a git work tree and `force` is not `true`, then the package shall refuse to write it. |
-| GRA-005 | Must | 0.0.6 | If a population profile pools fewer than five writers, then the package shall mark it as not publishable. |
-| GRA-006 | Must | 0.0.6 | The documentation shall use synthetic writers only in its examples and shall include a privacy page. |
+| GRA-005 | Must | 0.0.6 | If a population profile pools fewer than five writers, then the package shall mark it as not publishable and refuse to write it. |
+| GRA-006 | Must | 0.0.6 | The documentation, examples and tests shall use synthetic writers only, and the documentation shall include a privacy page. |
 | GRA-007 | Won't | 0.0.6 | The package will not upload profiles or samples anywhere. |
+| GRA-008 | Must | 0.0.6 | When `population(profiles)` is called with individual profiles, the package shall return a `PopulationProfile` pooled by the engine, with its exported form only from five writers. |
+| GRA-009 | Must | 0.0.6 | When `compare(p, pop)` is called, the package shall return a z-score per measure and, for a population built in the session, a percentile. |
+| GRA-010 | Must | 0.0.6 | The package shall give the same profiles, populations, comparisons and profile synthesis as the `style` example of the engine on synthetic writers. |
+| GRA-011 | Must | 0.0.6 | If the engine library predates style profiles, then `profile` and `population` shall throw an error saying so. |
+| GRA-012 | Must | 0.0.6 | When writing a population, the package shall write only its exported form, never the pooled profile or the member profiles. |
 
 ## Engine delivery (ENG)
 
