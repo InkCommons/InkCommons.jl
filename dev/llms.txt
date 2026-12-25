@@ -12,6 +12,7 @@
 - [Synthesis](https://inkcommons.github.io/InkCommons.jl/dev/synthesis/)
 - [Gesture comparison](https://inkcommons.github.io/InkCommons.jl/dev/gesture/)
 - [Style profiles](https://inkcommons.github.io/InkCommons.jl/dev/graphometry/)
+- [Notebooks](https://inkcommons.github.io/InkCommons.jl/dev/notebooks/)
 - [API design](https://inkcommons.github.io/InkCommons.jl/dev/design/)
 - [Privacy](https://inkcommons.github.io/InkCommons.jl/dev/privacy/)
 - [Core](https://inkcommons.github.io/InkCommons.jl/dev/api/)
