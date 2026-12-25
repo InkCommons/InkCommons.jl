@@ -22,6 +22,11 @@ registered nor tagged.
 
 ### Changed
 
+- The engine CI job builds the library at the commit of `capi-v0.1.0`
+  (558fb58), and the parity fixtures of style profiles follow its
+  graphometry changes. The vendored style profile schema follows the fix
+  of recognition #383, which lists the `line_pairs` and `pages` units of
+  the layout measures.
 - The documentation is published to GitHub Pages from the gh-pages
   branch by the documentation workflow.
 

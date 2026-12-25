@@ -127,7 +127,9 @@ end
     @test p.document["measures"]["word.slant"]["status"] != "changed"
     @test letters(p) == p.document["letters"] && haskey(letters(p), "a")
     @test joins(p) == p.document["joins"]
-    @test sprint(show, p) == "StyleProfile(individual, 2026-12, personal, 15 measures)"
+    n = length(p.document["measures"])
+    @test n > 1
+    @test sprint(show, p) == "StyleProfile(individual, 2026-12, personal, $n measures)"
 end
 
 @testitem "Profiles are built from lines of ink and their texts" tags = [

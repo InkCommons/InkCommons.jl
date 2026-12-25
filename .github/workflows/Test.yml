@@ -72,7 +72,12 @@ jobs:
       matrix:
         version: ["1.10", "1.13"]
     env:
-      RECOGNITION_COMMIT: 558e91818e389860dd15114f35231e6931ef878b
+      # The commit of the capi-v0.1.0 release, whose libraries are the
+      # artifacts of Artifacts.toml: parity runs the code users download.
+      RECOGNITION_COMMIT: 558fb584ff7ca10ef606c4bebc23b96cd5e7639d
+      # The style profile schema is not built into the library: the vendored
+      # copy follows the schema fix of recognition #383.
+      STYLE_SCHEMA_COMMIT: cfa4594797d067d8948d463f7e33c32d22f87f4f
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -118,7 +123,9 @@ jobs:
         env:
           INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so
         run: |
-          cmp src/graphometry/style-profile.v1.json recognition/schema/style-profile.v1.json
+          schema=https://raw.githubusercontent.com/InkCommons/inkcommons-recognition
+          curl -fsSL "$schema/$STYLE_SCHEMA_COMMIT/schema/style-profile.v1.json" |
+            cmp src/graphometry/style-profile.v1.json -
           julia --project=. scripts/graphometry_parity.jl recognition/target/release/examples/style
           julia --project=. scripts/graphometry_fixture_check.jl
       - name: Engine tests
