@@ -60,29 +60,31 @@ const SYNTHESIS_CASES = [
 ]
 
 """
-    ink_difference(a, b; atol=1.5e-5) -> Union{Nothing,String}
+    ink_difference(a, b) -> Union{Nothing,String}
 
 `nothing` when two inks are equal, or equal but for point channels within
-`atol`; otherwise where they first differ. The documents are written with 5
-decimals: the arithmetic of another platform's build (Windows) can move a
-coordinate by one unit of the last decimal, nothing else. Structure,
-annotations, stroke and point counts must be identical.
+one unit of the last decimal the documents are written with (x and y: 5
+decimals, t: 2, pressure: 4); otherwise where they first differ. The
+arithmetic of another platform's build (Windows) can move a written value
+by one such unit, nothing else. Structure, annotations, stroke and point
+counts must be identical.
 """
-function ink_difference(a::Ink, b::Ink; atol=1.5e-5)
+function ink_difference(a, b)
     a == b && return nothing
     for f in (:channels, :annotations, :layout, :timestamp, :contexts, :preserved)
         getfield(a, f) == getfield(b, f) || return "field $f differs"
     end
     length(a.strokes) == length(b.strokes) ||
         return "$(length(a.strokes)) strokes, expected $(length(b.strokes))"
-    close(x, y) = x === y || (x isa Real && y isa Real && abs(x - y) <= atol)
+    tolerance = (x=1.5e-5, y=1.5e-5, t=0.015, pressure=1.5e-4)
+    close(f, x, y) = x === y || (x isa Real && y isa Real && abs(x - y) <= tolerance[f])
     for (i, (s, r)) in enumerate(zip(a.strokes, b.strokes))
         (s.id, s.attributes) == (r.id, r.attributes) || return "stroke $i attributes differ"
         length(s) == length(r) ||
             return "stroke $i has $(length(s)) points, expected $(length(r))"
         for (j, (p, q)) in enumerate(zip(s, r))
             p.tilt == q.tilt &&
-            all(f -> close(getfield(p, f), getfield(q, f)), (:x, :y, :t, :pressure)) ||
+            all(f -> close(f, getfield(p, f), getfield(q, f)), keys(tolerance)) ||
                 return "stroke $i point $j: $p, expected $q"
         end
     end
