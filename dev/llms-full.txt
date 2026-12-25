@@ -2280,7 +2280,7 @@ registry nor tagged. The requirement identifiers refer to
 | 0.0.3 | 2 | Recognition through the native engine library | Done |
 | 0.0.4 | 3 | Synthesis from school hands; style profile type designed | Done |
 | 0.0.5 | 4 | Gesture comparison against school hands | Done |
-| 0.0.6 | 5 | Graphometry: style and population profiles | Next (design) |
+| 0.0.6 | 5 | Graphometry: style and population profiles | Done |
 
 ## 0.0.1: foundations (phase 0)
 
@@ -2366,21 +2366,28 @@ registry nor tagged. The requirement identifiers refer to
   (recognition PR #362, ADR 0047), with parity against the `gesture`
   example on the controlled perturbations of its tests (GES-005, GES-006).
 
-## 0.0.6: graphometry (phase 5, next, design only)
+## 0.0.6: graphometry (phase 5, done)
 
 - `profile(samples; texts) -> StyleProfile` in the
-  `inkcommons-style-profile` version 1 format.
-- `population(profiles) -> PopulationProfile`.
+  `inkcommons-style-profile` version 1 format, built by the graphometry
+  crate after the text-to-ink alignment of each line (GRA-001).
+- `population(profiles) -> PopulationProfile`, publishable and exported
+  only from five writers (GRA-005, GRA-008, GRA-012).
 - `measures(p)`, `letters(p)` and `joins(p)`.
-- `compare(p::StyleProfile, pop::PopulationProfile)`.
-- `read(path, StyleProfile)` and `write(path, p::StyleProfile)`, validated
-  against the schema.
+- `compare(p::StyleProfile, pop::PopulationProfile)`: a z-score and a
+  percentile per measure (GRA-009).
+- `read(path, StyleProfile)`, `read(path, PopulationProfile)` and
+  `write(path, p)`, validated against the schema (GRA-002).
 - `synthesize(text, p::StyleProfile; seed)`, through the C interface with
-  the graphometry fit of the profile.
-- Safeguards: local processing only, no network access; files written with
-  mode `600`; writing inside a git work tree refused unless `force = true`; a
-  population is publishable only with at least five writers; a privacy page;
-  examples with synthetic writers only.
+  the graphometry fit of the profile (SYN-002).
+- Safeguards: local processing only, no network access but the pinned
+  model download; files written with mode `600`; writing inside a git work
+  tree refused unless `force = true`; a privacy page; examples and tests
+  with synthetic writers only (GRA-003, GRA-004, GRA-006, GRA-007).
+- Through `inkcommons_style_profile` and `inkcommons_style_population` of
+  the C interface (recognition PR #364, ADR 0048), which passes profiles
+  through as JSON, with parity against its `style` example (GRA-010,
+  GRA-011).
 
 <!-- page: Requirements (https://inkcommons.github.io/InkCommons.jl/dev/generated/requirements/) -->
 
@@ -2604,6 +2611,17 @@ native code, for instance on platforms without a prebuilt library.
 - Still no release: the engine CI job builds the library and the reference
   examples from a pinned recognition commit.
 
+## Status in 0.0.6
+
+- Style profiles use the same library: `inkcommons_style_profile` and
+  `inkcommons_style_population` were added to C ABI version 1 (recognition
+  ADR 0048) and are looked up separately; `inkcommons_synthesize` also
+  takes a profile. Profiles cross the interface as JSON, so fixes to the
+  graphometry crate need a new pinned commit, not a new interface.
+- Still no release: the engine CI job builds the library and the `style`
+  example from a pinned recognition commit, and checks that the vendored
+  schema equals the one of that commit.
+
 <!-- page: Changelog (https://inkcommons.github.io/InkCommons.jl/dev/generated/CHANGELOG/) -->
 
 # Changelog
@@ -2616,6 +2634,46 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+## [0.0.6] - 2026-12-25
+
+Milestone of phase 5 (not registered, not tagged).
+
+### Added
+
+- Style profiles with the native engine through `inkcommons_style_profile`
+  and `inkcommons_style_population` of the C interface (recognition
+  ADR 0048): `profile(samples; texts, language, created, seed, bootstrap)`
+  aligns each line of ink to its text with the published text model and
+  returns a `StyleProfile` in the `inkcommons-style-profile` version 1
+  format, built by the graphometry crate.
+- `population(profiles; created)` returns a `PopulationProfile`: the pooled
+  profile, its exported form (only from 5 writers), the writer count per
+  element and the member profiles, kept in memory only. `nwriters(pop)`.
+- `measures(p)`, `letters(p)` and `joins(p)` for style and population
+  profiles.
+- `compare(p::StyleProfile, pop::PopulationProfile)` returns a
+  `MeasureComparison` (value, z-score, percentile) per measure path; for a
+  population read from a file, z-scores from its between-writer summaries
+  and no percentiles.
+- `read(path, StyleProfile)`, `read(path, PopulationProfile)` and
+  `write(path, p; force)`, validated against the vendored schema
+  `style-profile.v1.json` by a dependency-free validator of the JSON
+  Schema keywords it uses. Files are written with mode 600 and sorted
+  keys; a path inside a git work tree is refused unless `force = true`; a
+  population is written in its exported form only, from 5 writers.
+- `synthesize(text, p::StyleProfile; seed)` writes in a profile's style
+  through the graphometry fit of the engine, with the `style-profile` hand
+  annotation.
+- Parity tests against the `style` example of `crates/capi` on six
+  synthetic writers (`just parity-graphometry`, and a step of the engine CI
+  job), and the Style profiles documentation page.
+
+### Changed
+
+- The engine CI job builds the library at the recognition commit of PR
+  #364 and checks the vendored schema against it.
+- The Privacy page describes the implemented safeguards.
 
 ## [0.0.5] - 2026-12-25
 
