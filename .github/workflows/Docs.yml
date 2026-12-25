@@ -44,3 +44,33 @@ jobs:
           fi
           test -s docs/build/llms.txt
           test -s docs/build/llms-full.txt
+
+  pages:
+    # deploydocs (docs/make.jl) pushes the versioned site to the gh-pages
+    # branch; GitHub Pages is set to deploy from Actions, so this job
+    # publishes that branch. The github-pages environment accepts main only:
+    # a tag's stable docs are published by the next run on main.
+    name: Publish to GitHub Pages
+    needs: docs
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
