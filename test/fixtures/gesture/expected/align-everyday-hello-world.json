@@ -1,0 +1,303 @@
+{
+  "version": 4,
+  "text": "Hello world",
+  "hand": "everyday",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "lift",
+      "dots": "lift",
+      "tBars": "lift"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.000016343283232,
+  "slantDelta": -0.0019504141037580552,
+  "characters": [
+    {
+      "index": 0,
+      "character": "H",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 165
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 315
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "e",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 165,
+          "end": 449
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 315,
+          "end": 408
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "l",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 449,
+          "end": 642
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 408,
+          "end": 629
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 642,
+          "end": 831
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 629,
+          "end": 833
+        }
+      ],
+      "heightRatio": 0.9999833988496694,
+      "slantDelta": -0.008351394372007326,
+      "shapeDistance": 0.07951672689616329,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.07951672689616329
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "character": "o",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 831,
+          "end": 958
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 833,
+          "end": 958
+        }
+      ],
+      "heightRatio": 1.0,
+      "slantDelta": 0.043764685042228635,
+      "shapeDistance": 0.04368747780360627,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.04368747780360627
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "character": " ",
+      "status": "noModelInk",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 1
+        }
+      ],
+      "model": [],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "character": "w",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 145
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 204
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "character": "o",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 145,
+          "end": 297
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 204,
+          "end": 307
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "character": "r",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 297,
+          "end": 422
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 307,
+          "end": 373
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "character": "l",
+      "status": "uncertainBoundary",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 422,
+          "end": 581
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 373,
+          "end": 582
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "character": "d",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 581,
+          "end": 847
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 582,
+          "end": 847
+        }
+      ],
+      "heightRatio": 0.9999745920766797,
+      "slantDelta": 0.004450566164491215,
+      "shapeDistance": 0.01545474019809163,
+      "matches": [
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 0.01545474019809163
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

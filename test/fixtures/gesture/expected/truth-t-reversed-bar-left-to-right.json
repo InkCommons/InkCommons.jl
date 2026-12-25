@@ -1,0 +1,77 @@
+{
+  "version": 4,
+  "text": "t",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "left-to-right",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0000015053320477,
+  "slantDelta": -5.416310184028911e-6,
+  "characters": [
+    {
+      "index": 0,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 159
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 44
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 159
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 44
+        }
+      ],
+      "heightRatio": 1.0,
+      "slantDelta": -5.416310184028911e-6,
+      "shapeDistance": 0.000010493441871799068,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 8.124534264521889e-6
+        },
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": true,
+          "distance": 0.000012862349479076246
+        }
+      ],
+      "findings": [
+        {
+          "kind": "strokeDirection",
+          "severity": "major",
+          "stroke": 1
+        }
+      ]
+    }
+  ]
+}

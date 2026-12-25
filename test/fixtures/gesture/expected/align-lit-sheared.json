@@ -1,0 +1,135 @@
+{
+  "version": 4,
+  "text": "lit",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0000008376300078,
+  "slantDelta": 0.20296573797507111,
+  "characters": [
+    {
+      "index": 0,
+      "character": "l",
+      "status": "unconfirmedMark",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 155
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "i",
+      "status": "unconfirmedMark",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 155,
+          "end": 267
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 172,
+          "end": 235
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 267,
+          "end": 400
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 43
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 235,
+          "end": 400
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 43
+        }
+      ],
+      "heightRatio": 1.0000000000000002,
+      "slantDelta": 0.20296573797507111,
+      "shapeDistance": 0.11710675431572727,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.20728183585748006
+        },
+        {
+          "sourceStroke": 2,
+          "modelStroke": 2,
+          "reversed": false,
+          "distance": 0.026931672773974496
+        }
+      ],
+      "findings": [
+        {
+          "kind": "slant",
+          "severity": "minor",
+          "stroke": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "version": 4,
+  "text": "bonjour",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0000077357835013,
+  "slantDelta": -0.014119233111732271,
+  "characters": [
+    {
+      "index": 0,
+      "character": "b",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 217
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 217
+        }
+      ],
+      "heightRatio": 0.9999955000855641,
+      "slantDelta": -3.084226047056493e-6,
+      "shapeDistance": 0.01341628978728076,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.01341628978728076
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "o",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 82
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 88
+        }
+      ],
+      "heightRatio": 1.00000272119786,
+      "slantDelta": -0.021217332576554226,
+      "shapeDistance": 0.11085921709753412,
+      "matches": [
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 0.11085921709753412
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "n",
+      "status": "weakEmission",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 82,
+          "end": 201
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 88,
+          "end": 210
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "character": "j",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 201,
+          "end": 383
+        },
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 210,
+          "end": 383
+        },
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": 0.9999933765825012,
+      "slantDelta": -0.007021133646910316,
+      "shapeDistance": 0.04499496429044616,
+      "matches": [
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 0.061634061744028926
+        },
+        {
+          "sourceStroke": 3,
+          "modelStroke": 3,
+          "reversed": false,
+          "distance": 0.028355866836863388
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "character": "o",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 64
+        }
+      ],
+      "model": [
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 88
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "character": "u",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 2,
+          "start": 64,
+          "end": 196
+        }
+      ],
+      "model": [
+        {
+          "stroke": 2,
+          "start": 88,
+          "end": 207
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "character": "r",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 2,
+          "start": 196,
+          "end": 297
+        }
+      ],
+      "model": [
+        {
+          "stroke": 2,
+          "start": 207,
+          "end": 297
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    }
+  ]
+}

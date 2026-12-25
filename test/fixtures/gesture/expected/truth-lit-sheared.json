@@ -1,0 +1,167 @@
+{
+  "version": 4,
+  "text": "lit",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 0.9999993034794316,
+  "slantDelta": 0.3000028777512058,
+  "characters": [
+    {
+      "index": 0,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "heightRatio": 1.0000015585688486,
+      "slantDelta": 0.2999994967651212,
+      "shapeDistance": 8.36225480878214e-6,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 8.36225480878214e-6
+        }
+      ],
+      "findings": [
+        {
+          "kind": "slant",
+          "severity": "minor",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "character": "i",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 172,
+          "end": 235
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 172,
+          "end": 235
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": 1.0,
+      "slantDelta": 0.3000042848050177,
+      "shapeDistance": 7.5289934056513115e-6,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 8.332341768956715e-6
+        },
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 6.725645042345907e-6
+        }
+      ],
+      "findings": [
+        {
+          "kind": "slant",
+          "severity": "minor",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 235,
+          "end": 400
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 43
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 235,
+          "end": 400
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 43
+        }
+      ],
+      "heightRatio": 1.0000015341516448,
+      "slantDelta": 0.3000028777512058,
+      "shapeDistance": 0.00001026455988420543,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.000010063859091409032
+        },
+        {
+          "sourceStroke": 2,
+          "modelStroke": 2,
+          "reversed": false,
+          "distance": 0.000010465260677001829
+        }
+      ],
+      "findings": [
+        {
+          "kind": "slant",
+          "severity": "minor",
+          "stroke": null
+        }
+      ]
+    }
+  ]
+}

@@ -98,7 +98,7 @@ recognition, and `synthesize` reports that it predates synthesis.
 
 `synthesize` talks to the library through
 `InkCommons.request(engine, :synthesize, request)`, like recognition; the
-`engine` keyword (by default [`NativeSynthesizer`](@ref)) lets tests stand
+`engine` keyword (by default [`NativeLibrary`](@ref)) lets tests stand
 in for it.
 
 ## Parity with the native engine

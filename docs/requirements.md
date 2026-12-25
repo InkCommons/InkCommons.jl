@@ -104,7 +104,12 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | SYN-006 | Must | 0.0.4 | The package shall give the same ink as the `synthesize` example of the C interface built from the same commit, on the synthetic parity texts. |
 | SYN-007 | Must | 0.0.4 | If the engine library predates synthesis, then `synthesize` shall throw an error saying so, and recognition shall keep working. |
 | SYN-008 | Won't | 0.0.4 | Synthesis will not need a model file or network access. |
-| GES-001 | Must | 0.0.5 | When `compare(ink, hand)` is called with a school hand, the package shall return a per-letter report. |
+| GES-001 | Must | 0.0.5 | When `compare(ink, hand; text)` is called with a school hand, the package shall return a per-letter report of stroke count, order and direction, pen lifts, proportions, slant and shape, with findings and severities. |
+| GES-002 | Must | 0.0.5 | When `compare` is given a text, the package shall align it to the ink with the shared text alignment of the engine and its text model. |
+| GES-003 | Must | 0.0.5 | When `compare` is given no text, the package shall use the truth annotation and truth spans of the ink, without a model. |
+| GES-004 | Must | 0.0.5 | If the evidence for a letter is insufficient, then the package shall report it withheld with its status, without measurements or findings. |
+| GES-005 | Must | 0.0.5 | The package shall give the same report as the `gesture` example of the recognition repository built from the same commit, on its controlled perturbations and the synthetic parity fixtures. |
+| GES-006 | Must | 0.0.5 | If the engine library predates gesture comparison, then `compare` shall throw an error saying so, and recognition and synthesis shall keep working. |
 
 ## Graphometry (GRA)
 

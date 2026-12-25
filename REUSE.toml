@@ -53,3 +53,12 @@ path = "test/fixtures/synthesis/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 InkCommons contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Gesture parity fixtures: the controlled perturbations written by the
+# perturbations example of crates/gesture and the reports of its gesture
+# example, compared exactly: no comment is added.
+path = "test/fixtures/gesture/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

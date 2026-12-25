@@ -25,8 +25,8 @@ end
 A reader of recognition requests. [`Engine`](@ref) runs the native library;
 other subtypes can stand in for it, for example in tests. A subtype
 implements `InkCommons.request(engine, call::Symbol, request) -> reply` for
-the calls `:text`, `:math` and `:page` (recognition) or `:synthesize`
-(synthesis), with requests and replies as dictionaries of the JSON of the C
+the calls `:text`, `:math` and `:page` (recognition), `:synthesize`
+(synthesis) or `:gesture` (gesture comparison), with requests and replies as dictionaries of the JSON of the C
 interface.
 """
 abstract type AbstractEngine end
@@ -47,9 +47,10 @@ struct Library
     page::Ptr{Cvoid}
     engine_free::Ptr{Cvoid}
     reply_free::Ptr{Cvoid}
-    # Added to ABI version 1 later (ADR 0046 of the recognition repository):
-    # C_NULL in an older library.
+    # Added to ABI version 1 later (ADR 0046 and 0047 of the recognition
+    # repository): C_NULL in an older library.
     synthesize::Ptr{Cvoid}
+    gesture::Ptr{Cvoid}
 end
 
 const LIBRARY = Ref{Union{Nothing,Library}}(nothing)
@@ -120,7 +121,13 @@ function _open_library(path::String)
     )
     pointers = map(n -> _symbol(handle, n), names)
     any(==(C_NULL), pointers) && error(path, " lacks a function of the C ABI version 1")
-    return Library(handle, path, pointers..., _symbol(handle, :inkcommons_synthesize))
+    return Library(
+        handle,
+        path,
+        pointers...,
+        _symbol(handle, :inkcommons_synthesize),
+        _symbol(handle, :inkcommons_compare_gesture),
+    )
 end
 
 """
@@ -208,26 +215,32 @@ function Base.show(io::IO, e::Engine)
     return print(io, "Engine(", join(loaded, ", "), ")")
 end
 
+# A function added to ABI version 1 after the first ones.
+function _added(lib::Library, f::Ptr{Cvoid}, what)
+    f == C_NULL && error(
+        "the engine library ",
+        lib.path,
+        " predates ",
+        what,
+        ": build inkcommons-capi from a newer commit",
+    )
+    return f
+end
+
 function _function(lib::Library, call::Symbol)
     call === :text && return lib.text
     call === :math && return lib.math
     call === :page && return lib.page
-    if call === :synthesize
-        lib.synthesize == C_NULL && error(
-            "the engine library ",
-            lib.path,
-            " predates synthesis: build inkcommons-capi from a newer commit",
-        )
-        return lib.synthesize
-    end
+    call === :synthesize && return _added(lib, lib.synthesize, "synthesis")
+    call === :gesture && return _added(lib, lib.gesture, "gesture comparison")
     return throw(ArgumentError("unknown engine call $(repr(call))"))
 end
 
 """
     request(engine::AbstractEngine, call::Symbol, request::AbstractDict) -> reply
 
-Send one request of the C interface (`call` is `:text`, `:math`, `:page`
-or `:synthesize`) and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
+Send one request of the C interface (`call` is `:text`, `:math`, `:page`,
+`:synthesize` or `:gesture`) and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
 engine refuses the request.
 """
 function request(engine::Engine, call::Symbol, req::AbstractDict)
@@ -235,16 +248,20 @@ function request(engine::Engine, call::Symbol, req::AbstractDict)
 end
 
 """
-    NativeSynthesizer()
+    NativeLibrary()
 
-The native library without any model, enough for [`synthesize`](@ref),
-which needs no recognition model.
+The native library without any model: enough for page analysis, for
+[`synthesize`](@ref) and for [`compare`](@ref) with given truth spans,
+none of which needs a model file. It answers `:page`, `:synthesize` and
+`:gesture`.
 """
-struct NativeSynthesizer <: AbstractEngine end
+struct NativeLibrary <: AbstractEngine end
 
-function request(::NativeSynthesizer, call::Symbol, req::AbstractDict)
-    call === :synthesize || throw(
-        ArgumentError("NativeSynthesizer only answers :synthesize, not $(repr(call))")
+function request(::NativeLibrary, call::Symbol, req::AbstractDict)
+    call in (:page, :synthesize, :gesture) || throw(
+        ArgumentError(
+            "NativeLibrary answers only :page, :synthesize and :gesture, not $(repr(call))",
+        ),
     )
     return _call(library(), nothing, C_NULL, call, req)
 end

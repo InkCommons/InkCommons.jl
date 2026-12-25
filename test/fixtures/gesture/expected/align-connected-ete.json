@@ -1,0 +1,165 @@
+{
+  "version": 4,
+  "text": "été",
+  "hand": "connected",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "lift",
+      "dots": "lift",
+      "tBars": "lift"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 0.9999920326855649,
+  "slantDelta": -0.015338791593458578,
+  "characters": [
+    {
+      "index": 0,
+      "character": "é",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 100
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 32
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 84
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 32
+        }
+      ],
+      "heightRatio": 1.000000751695029,
+      "slantDelta": -0.19507690976116718,
+      "shapeDistance": 0.02591933622523723,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.05017609743367943
+        },
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 0.0016625750167950275
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 100,
+          "end": 225
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 45
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 84,
+          "end": 231
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 45
+        }
+      ],
+      "heightRatio": 1.0000050086029126,
+      "slantDelta": -0.015338791593458578,
+      "shapeDistance": 0.08293634070777986,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.1418880393152173
+        },
+        {
+          "sourceStroke": 2,
+          "modelStroke": 2,
+          "reversed": false,
+          "distance": 0.02398464210034242
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "é",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 225,
+          "end": 333
+        },
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 231,
+          "end": 333
+        },
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "heightRatio": 0.9999992483049709,
+      "slantDelta": 0.10413494147719675,
+      "shapeDistance": 0.10575070846310158,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.09860361230341698
+        },
+        {
+          "sourceStroke": 3,
+          "modelStroke": 3,
+          "reversed": false,
+          "distance": 0.11289780462278619
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

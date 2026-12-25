@@ -83,14 +83,14 @@ end
     @test_throws ArgumentError synthesize("a", Ecole(); seed=1, linewidth=129, engine=e)
     @test_throws UndefKeywordError synthesize("a", Ecole(); engine=e)
     @test isempty(e.requests)
-    # The native synthesizer answers synthesis only.
+    # The model-free library refuses calls that need a model.
     @test_throws ArgumentError InkCommons.request(
-        NativeSynthesizer(), :text, Dict{String,Any}()
+        NativeLibrary(), :text, Dict{String,Any}()
     )
 end
 
 @testitem "An older library reports that it predates synthesis" tags = [:unit, :synthesis] begin
-    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 9)...)
+    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 10)...)
     err = try
         InkCommons._function(old, :synthesize)
     catch e

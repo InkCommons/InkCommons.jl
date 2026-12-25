@@ -15,6 +15,8 @@ rest of the package already follows the first one.
   model files from the Hugging Face Hub, at pinned revisions with SHA-256
   checks, on first use (see [Recognition](recognition.md)); no ink, text
   or result is sent with it. Synthesis needs no model and no network.
+  Gesture reports are computed on the machine too; they hold the text and
+  links to the writer's ink, so treat them like the ink.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path

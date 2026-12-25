@@ -1,0 +1,96 @@
+{
+  "version": 4,
+  "text": "lee",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0103563681396603,
+  "slantDelta": 0.0827494226731631,
+  "characters": [
+    {
+      "index": 0,
+      "character": "l",
+      "status": "weakEmission",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 145
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "e",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 145,
+          "end": 263
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 172,
+          "end": 260
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "e",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 263,
+          "end": 362
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 260,
+          "end": 362
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    }
+  ]
+}

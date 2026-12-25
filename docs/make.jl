@@ -45,6 +45,7 @@ const PAGES = [
     "Metrics" => "metrics.md",
     "Recognition" => "recognition.md",
     "Synthesis" => "synthesis.md",
+    "Gesture comparison" => "gesture.md",
     "API design" => "design.md",
     "Privacy" => "privacy.md",
     "Reference" => "api.md",

@@ -1,0 +1,136 @@
+{
+  "version": 4,
+  "text": "lit",
+  "hand": "connected",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "lift",
+      "dots": "lift",
+      "tBars": "lift"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0616769668215842,
+  "slantDelta": 0.044512083075071596,
+  "characters": [
+    {
+      "index": 0,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 150
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 169
+        }
+      ],
+      "heightRatio": 0.9311619365455905,
+      "slantDelta": 0.044512083075071596,
+      "shapeDistance": 0.10739438776431834,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.10739438776431834
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "i",
+      "status": "boundarySensitive",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 150,
+          "end": 265
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 169,
+          "end": 234
+        },
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 265,
+          "end": 408
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 42
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 234,
+          "end": 408
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 42
+        }
+      ],
+      "heightRatio": 0.9419109951220489,
+      "slantDelta": -0.08025509280030044,
+      "shapeDistance": 0.12618387849042717,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.2101263612072108
+        },
+        {
+          "sourceStroke": 2,
+          "modelStroke": 2,
+          "reversed": false,
+          "distance": 0.04224139577364355
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

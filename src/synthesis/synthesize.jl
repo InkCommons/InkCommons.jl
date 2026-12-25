@@ -29,7 +29,7 @@ end
 
 """
     synthesize(text, hand::SchoolHand; seed, language="fr", linewidth=nothing,
-               linespacing=nothing, engine=NativeSynthesizer()) -> Ink
+               linespacing=nothing, engine=NativeLibrary()) -> Ink
 
 Write `text` in `hand` with the cursive engine. The same text, hand, seed
 and settings always give the same ink.
@@ -68,7 +68,7 @@ function synthesize(
     language::AbstractString="fr",
     linewidth::Union{Nothing,Integer}=nothing,
     linespacing::Union{Nothing,Real}=nothing,
-    engine::AbstractEngine=NativeSynthesizer(),
+    engine::AbstractEngine=NativeLibrary(),
 )
     req = _synthesis_request(text, hand, seed, language, linewidth, linespacing)
     reply = request(engine, :synthesize, req)

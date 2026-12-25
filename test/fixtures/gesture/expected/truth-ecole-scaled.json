@@ -1,0 +1,742 @@
+{
+  "version": 4,
+  "text": "Ici été, Hello world!",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 23.99999848754789,
+  "slantDelta": 2.144915840773809e-8,
+  "characters": [
+    {
+      "index": 0,
+      "character": "I",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "heightRatio": 0.9999999397672559,
+      "slantDelta": -1.50493265458837e-7,
+      "shapeDistance": 5.052452671361828e-7,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 5.052452671361828e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "c",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 65
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 0,
+          "end": 65
+        }
+      ],
+      "heightRatio": 0.9999997754707861,
+      "slantDelta": -1.5562603000035535e-7,
+      "shapeDistance": 3.4148727348844645e-7,
+      "matches": [
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 3.4148727348844645e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "character": "i",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 1,
+          "start": 65,
+          "end": 141
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 1,
+          "start": 65,
+          "end": 141
+        },
+        {
+          "stroke": 2,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": 1.0000001669859955,
+      "slantDelta": 2.724069856352429e-7,
+      "shapeDistance": 4.859175662953359e-7,
+      "matches": [
+        {
+          "sourceStroke": 1,
+          "modelStroke": 1,
+          "reversed": false,
+          "distance": 4.373802251570925e-7
+        },
+        {
+          "sourceStroke": 2,
+          "modelStroke": 2,
+          "reversed": false,
+          "distance": 5.344549074335794e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "character": " ",
+      "status": "noModelInk",
+      "source": [],
+      "model": [],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "character": "e",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 86
+        },
+        {
+          "stroke": 4,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "model": [
+        {
+          "stroke": 3,
+          "start": 0,
+          "end": 86
+        },
+        {
+          "stroke": 4,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "heightRatio": 0.9999996765288963,
+      "slantDelta": 1.4731011255264548e-7,
+      "shapeDistance": 5.100536703480492e-7,
+      "matches": [
+        {
+          "sourceStroke": 3,
+          "modelStroke": 3,
+          "reversed": false,
+          "distance": 5.204580358605565e-7
+        },
+        {
+          "sourceStroke": 4,
+          "modelStroke": 4,
+          "reversed": false,
+          "distance": 4.996493048355419e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "character": "́",
+      "status": "noModelInk",
+      "source": [],
+      "model": [],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "character": "t",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 3,
+          "start": 86,
+          "end": 230
+        },
+        {
+          "stroke": 5,
+          "start": 0,
+          "end": 44
+        }
+      ],
+      "model": [
+        {
+          "stroke": 3,
+          "start": 86,
+          "end": 230
+        },
+        {
+          "stroke": 5,
+          "start": 0,
+          "end": 44
+        }
+      ],
+      "heightRatio": 0.9999998959151187,
+      "slantDelta": 8.917009249043151e-8,
+      "shapeDistance": 5.020763292268011e-7,
+      "matches": [
+        {
+          "sourceStroke": 3,
+          "modelStroke": 3,
+          "reversed": false,
+          "distance": 7.535484301304783e-7
+        },
+        {
+          "sourceStroke": 5,
+          "modelStroke": 5,
+          "reversed": false,
+          "distance": 2.506042283231239e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "character": "é",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 3,
+          "start": 230,
+          "end": 333
+        },
+        {
+          "stroke": 6,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "model": [
+        {
+          "stroke": 3,
+          "start": 230,
+          "end": 333
+        },
+        {
+          "stroke": 6,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "heightRatio": 0.9999997860796151,
+      "slantDelta": 3.2107861920593894e-7,
+      "shapeDistance": 5.065749791086603e-7,
+      "matches": [
+        {
+          "sourceStroke": 3,
+          "modelStroke": 3,
+          "reversed": false,
+          "distance": 5.035831089668917e-7
+        },
+        {
+          "sourceStroke": 6,
+          "modelStroke": 6,
+          "reversed": false,
+          "distance": 5.095668492504289e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "character": ",",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 7,
+          "start": 0,
+          "end": 21
+        }
+      ],
+      "model": [
+        {
+          "stroke": 7,
+          "start": 0,
+          "end": 21
+        }
+      ],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": 4.7228529971955814e-7,
+      "matches": [
+        {
+          "sourceStroke": 7,
+          "modelStroke": 7,
+          "reversed": false,
+          "distance": 4.7228529971955814e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "character": " ",
+      "status": "noModelInk",
+      "source": [],
+      "model": [],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "character": "H",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 8,
+          "start": 0,
+          "end": 131
+        },
+        {
+          "stroke": 9,
+          "start": 0,
+          "end": 129
+        },
+        {
+          "stroke": 10,
+          "start": 0,
+          "end": 82
+        }
+      ],
+      "model": [
+        {
+          "stroke": 8,
+          "start": 0,
+          "end": 131
+        },
+        {
+          "stroke": 9,
+          "start": 0,
+          "end": 129
+        },
+        {
+          "stroke": 10,
+          "start": 0,
+          "end": 82
+        }
+      ],
+      "heightRatio": 1.000000087934713,
+      "slantDelta": 5.976103527663423e-8,
+      "shapeDistance": 5.130804419265595e-7,
+      "matches": [
+        {
+          "sourceStroke": 8,
+          "modelStroke": 8,
+          "reversed": false,
+          "distance": 4.7211267350997563e-7
+        },
+        {
+          "sourceStroke": 9,
+          "modelStroke": 9,
+          "reversed": false,
+          "distance": 6.019924506574527e-7
+        },
+        {
+          "sourceStroke": 10,
+          "modelStroke": 10,
+          "reversed": false,
+          "distance": 4.6513620161225027e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "character": "e",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 11,
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "model": [
+        {
+          "stroke": 11,
+          "start": 0,
+          "end": 87
+        }
+      ],
+      "heightRatio": 0.9999996346326496,
+      "slantDelta": 2.4263257347723055e-8,
+      "shapeDistance": 6.51763119374688e-7,
+      "matches": [
+        {
+          "sourceStroke": 11,
+          "modelStroke": 11,
+          "reversed": false,
+          "distance": 6.51763119374688e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 12,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 11,
+          "start": 87,
+          "end": 281
+        }
+      ],
+      "model": [
+        {
+          "stroke": 11,
+          "start": 87,
+          "end": 281
+        }
+      ],
+      "heightRatio": 1.0000001674888284,
+      "slantDelta": -7.278501229501799e-8,
+      "shapeDistance": 7.07481725372984e-7,
+      "matches": [
+        {
+          "sourceStroke": 11,
+          "modelStroke": 11,
+          "reversed": false,
+          "distance": 7.07481725372984e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 13,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 11,
+          "start": 281,
+          "end": 485
+        }
+      ],
+      "model": [
+        {
+          "stroke": 11,
+          "start": 281,
+          "end": 485
+        }
+      ],
+      "heightRatio": 1.0000002726540038,
+      "slantDelta": -4.828298885706239e-8,
+      "shapeDistance": 6.716023504529309e-7,
+      "matches": [
+        {
+          "sourceStroke": 11,
+          "modelStroke": 11,
+          "reversed": false,
+          "distance": 6.716023504529309e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 14,
+      "character": "o",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 12,
+          "start": 0,
+          "end": 86
+        }
+      ],
+      "model": [
+        {
+          "stroke": 12,
+          "start": 0,
+          "end": 86
+        }
+      ],
+      "heightRatio": 1.0,
+      "slantDelta": -1.4010303325817652e-7,
+      "shapeDistance": 9.87192220962523e-7,
+      "matches": [
+        {
+          "sourceStroke": 12,
+          "modelStroke": 12,
+          "reversed": false,
+          "distance": 9.87192220962523e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 15,
+      "character": " ",
+      "status": "noModelInk",
+      "source": [],
+      "model": [],
+      "heightRatio": null,
+      "slantDelta": null,
+      "shapeDistance": null,
+      "matches": [],
+      "findings": []
+    },
+    {
+      "index": 16,
+      "character": "w",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 13,
+          "start": 0,
+          "end": 171
+        }
+      ],
+      "model": [
+        {
+          "stroke": 13,
+          "start": 0,
+          "end": 171
+        }
+      ],
+      "heightRatio": 1.0000000856024518,
+      "slantDelta": -7.689599636623301e-7,
+      "shapeDistance": 8.009355210324906e-7,
+      "matches": [
+        {
+          "sourceStroke": 13,
+          "modelStroke": 13,
+          "reversed": false,
+          "distance": 8.009355210324906e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 17,
+      "character": "o",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 14,
+          "start": 0,
+          "end": 86
+        }
+      ],
+      "model": [
+        {
+          "stroke": 14,
+          "start": 0,
+          "end": 86
+        }
+      ],
+      "heightRatio": 1.0000003418451333,
+      "slantDelta": -2.4693608940973277e-7,
+      "shapeDistance": 8.354825889023379e-7,
+      "matches": [
+        {
+          "sourceStroke": 14,
+          "modelStroke": 14,
+          "reversed": false,
+          "distance": 8.354825889023379e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 18,
+      "character": "r",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 14,
+          "start": 86,
+          "end": 157
+        }
+      ],
+      "model": [
+        {
+          "stroke": 14,
+          "start": 86,
+          "end": 157
+        }
+      ],
+      "heightRatio": 1.0000006561584167,
+      "slantDelta": 6.183306539009337e-7,
+      "shapeDistance": 6.440413543500004e-7,
+      "matches": [
+        {
+          "sourceStroke": 14,
+          "modelStroke": 14,
+          "reversed": false,
+          "distance": 6.440413543500004e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 19,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 14,
+          "start": 157,
+          "end": 364
+        }
+      ],
+      "model": [
+        {
+          "stroke": 14,
+          "start": 157,
+          "end": 364
+        }
+      ],
+      "heightRatio": 0.9999997445113202,
+      "slantDelta": 3.072165313811048e-8,
+      "shapeDistance": 1.865302460040782e-6,
+      "matches": [
+        {
+          "sourceStroke": 14,
+          "modelStroke": 14,
+          "reversed": false,
+          "distance": 1.865302460040782e-6
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 20,
+      "character": "d",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 15,
+          "start": 0,
+          "end": 218
+        }
+      ],
+      "model": [
+        {
+          "stroke": 15,
+          "start": 0,
+          "end": 218
+        }
+      ],
+      "heightRatio": 1.0000004134796734,
+      "slantDelta": -2.014998182198191e-8,
+      "shapeDistance": 9.195825919947252e-7,
+      "matches": [
+        {
+          "sourceStroke": 15,
+          "modelStroke": 15,
+          "reversed": false,
+          "distance": 9.195825919947252e-7
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 21,
+      "character": "!",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 16,
+          "start": 0,
+          "end": 79
+        },
+        {
+          "stroke": 17,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "model": [
+        {
+          "stroke": 16,
+          "start": 0,
+          "end": 79
+        },
+        {
+          "stroke": 17,
+          "start": 0,
+          "end": 6
+        }
+      ],
+      "heightRatio": 1.0000000308383812,
+      "slantDelta": 2.144915840773809e-8,
+      "shapeDistance": 7.294325774393827e-7,
+      "matches": [
+        {
+          "sourceStroke": 16,
+          "modelStroke": 16,
+          "reversed": false,
+          "distance": 8.346234881167772e-7
+        },
+        {
+          "sourceStroke": 17,
+          "modelStroke": 17,
+          "reversed": false,
+          "distance": 6.242416667619882e-7
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

@@ -14,6 +14,27 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- Gesture comparison with the native engine through
+  `inkcommons_compare_gesture` of the C interface: `compare(ink,
+  hand::SchoolHand; text, seed, settings)` returns the per-letter gesture
+  report (version 4 of the engine) as a typed `GestureReport` of
+  `LetterReport`s, with stroke count, order and direction, pen lifts,
+  proportions, slant and shape distance, `StrokeMatch`es, and
+  `GestureFinding`s with severities. With `text`, the text is aligned to
+  the ink with the shared text alignment and the published text model;
+  without it, the ink's truth spans are used and no model is needed.
+- Abstentions as letter statuses (`GESTURE_STATUSES`), with `letters`,
+  `findings` and `abstentions`; `FINDING_KINDS`.
+- `GestureSettings`: the writer and mark settings of the model, such as
+  the timing of marks and the direction of the t bar.
+
+### Changed
+
+- `NativeSynthesizer` is now `NativeLibrary`, the engine library without
+  models, which also answers `:page` and `:gesture`.
+
 ## [0.0.4] - 2026-12-25
 
 Milestone of phase 3 (not registered, not tagged).

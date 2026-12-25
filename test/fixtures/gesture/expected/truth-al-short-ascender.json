@@ -1,0 +1,102 @@
+{
+  "version": 4,
+  "text": "al",
+  "hand": "ecole",
+  "seed": "7",
+  "settings": {
+    "marks": {
+      "accents": "word",
+      "dots": "word",
+      "tBars": "word"
+    },
+    "writer": {
+      "handedness": "right",
+      "position": "below",
+      "crossbar": "auto",
+      "paperRotation": 0.0,
+      "penAngle": 0.0
+    }
+  },
+  "scale": 1.0000009563953056,
+  "slantDelta": 0.10433594155165447,
+  "characters": [
+    {
+      "index": 0,
+      "character": "a",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 110
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 0,
+          "end": 110
+        }
+      ],
+      "heightRatio": 1.0000000000000002,
+      "slantDelta": 0.000014250551183866284,
+      "shapeDistance": 0.0319684967849244,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.0319684967849244
+        }
+      ],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "character": "l",
+      "status": "compared",
+      "source": [
+        {
+          "stroke": 0,
+          "start": 110,
+          "end": 320
+        }
+      ],
+      "model": [
+        {
+          "stroke": 0,
+          "start": 110,
+          "end": 320
+        }
+      ],
+      "heightRatio": 0.49999892956196,
+      "slantDelta": 0.20865763255212508,
+      "shapeDistance": 0.3587222569643362,
+      "matches": [
+        {
+          "sourceStroke": 0,
+          "modelStroke": 0,
+          "reversed": false,
+          "distance": 0.3587222569643362
+        }
+      ],
+      "findings": [
+        {
+          "kind": "proportions",
+          "severity": "major",
+          "stroke": null
+        },
+        {
+          "kind": "slant",
+          "severity": "minor",
+          "stroke": null
+        },
+        {
+          "kind": "shape",
+          "severity": "major",
+          "stroke": null
+        }
+      ]
+    }
+  ]
+}

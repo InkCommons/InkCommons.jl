@@ -100,11 +100,18 @@ synthesize(text, p::StyleProfile; seed)
   it. Ink to publish or share comes only from a population profile marked
   `publishable`, as the graphometry crate requires.
 
-## Gesture comparison (0.0.5)
+## Gesture comparison (0.0.5, implemented)
 
 ```julia
-compare(ink, hand::SchoolHand)  # -> per-letter report
+compare(ink, hand::SchoolHand; text)   # -> GestureReport, text aligned with the text model
+compare(ink, hand::SchoolHand)         # -> GestureReport, with the ink's truth spans
 ```
+
+The report is the per-letter gesture report version 4 of the engine, typed:
+a `LetterReport` per character with its status, stroke ranges,
+measurements, stroke matches and `GestureFinding`s. Abstentions are
+statuses, never empty findings presented as good handwriting. See
+[Gesture comparison](gesture.md) for the implemented API.
 
 ## Graphometry (0.0.6)
 
