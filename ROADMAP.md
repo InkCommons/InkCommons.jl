@@ -16,8 +16,8 @@ registry nor tagged. The requirement identifiers refer to
 | 0.0.1 | 0 | Scaffold, ink types, geometry, InkML profile v1 read and write | Done |
 | 0.0.2 | 1 | Editor InkML files, ink metrics in pure Julia | Done |
 | 0.0.3 | 2 | Recognition through the native engine library | Done |
-| 0.0.4 | 3 | Synthesis from school hands and style profiles | Next (design) |
-| 0.0.5 | 4 | Gesture comparison against school hands | Design only |
+| 0.0.4 | 3 | Synthesis from school hands; style profile type designed | Done |
+| 0.0.5 | 4 | Gesture comparison against school hands | Next (design) |
 | 0.0.6 | 5 | Graphometry: style and population profiles | Design only |
 
 ## 0.0.1: foundations (phase 0)
@@ -71,12 +71,24 @@ registry nor tagged. The requirement identifiers refer to
 - Parity with `inkrec recognize` and `inkrec math-read` on synthetic
   fixtures (REC-008); engine tests skip without a library (REC-009).
 
-## 0.0.4: synthesis (phase 3, next, design only)
+## 0.0.4: synthesis (phase 3, done)
 
-- `synthesize(text, hand::SchoolHand; seed)`, for instance with `Ecole()`.
-- `synthesize(text, p::StyleProfile; seed)`.
+- `synthesize(text, hand::SchoolHand; seed)`, with one `SchoolHand` type
+  per hand of the cursive engine, named after its engine name (`Ecole()`,
+  `Traditionnelle()`, `Ecriture2013A()`, …) (SYN-001, SYN-003).
+- Text of any length, wrapped into lines of at most 128 characters as the
+  style preview of the recognition repository does; line `i` uses the seed
+  `seed + i` (SYN-004).
+- The result is an `Ink` of the InkML profile v1 with per-letter truth
+  spans in the hand's stroke order (`truthspans`), saved with
+  `write(path, ink)` (SYN-005).
+- Through `inkcommons_synthesize` of the same C interface (recognition PR
+  #360, ADR 0046), with parity against its `synthesize` example and
+  determinism per seed (SYN-006, SYN-007).
+- `synthesize(text, p::StyleProfile; seed)` is designed (see the API design
+  page) and implemented in 0.0.6 (SYN-002).
 
-## 0.0.5: gesture comparison (phase 4, design only)
+## 0.0.5: gesture comparison (phase 4, next, design only)
 
 - `compare(ink, hand::SchoolHand)` returns a per-letter report.
 
@@ -89,6 +101,8 @@ registry nor tagged. The requirement identifiers refer to
 - `compare(p::StyleProfile, pop::PopulationProfile)`.
 - `read(path, StyleProfile)` and `write(path, p::StyleProfile)`, validated
   against the schema.
+- `synthesize(text, p::StyleProfile; seed)`, through the C interface with
+  the graphometry fit of the profile.
 - Safeguards: local processing only, no network access; files written with
   mode `600`; writing inside a git work tree refused unless `force = true`; a
   population is publishable only with at least five writers; a privacy page;

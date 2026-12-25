@@ -14,6 +14,10 @@ registered nor tagged.
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-25
+
+Milestone of phase 3 (not registered, not tagged).
+
 ### Added
 
 - Synthesis with the cursive engine through `inkcommons_synthesize` of the

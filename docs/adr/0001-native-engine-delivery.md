@@ -70,3 +70,12 @@ native code, for instance on platforms without a prebuilt library.
   it from a pinned recognition commit. The lazy artifact entries are added
   once a release exists.
 - Point 7 is implemented: an incompatible library is refused at load time.
+
+## Status in 0.0.4
+
+- Synthesis uses the same library: `inkcommons_synthesize` was added to C
+  ABI version 1 (recognition ADR 0046). The package looks the symbol up
+  separately. An older library still loads for recognition, and only
+  `synthesize` reports that it is missing.
+- The release decision is unchanged: there is still no release, and the
+  engine CI job builds the library from a pinned recognition commit.
