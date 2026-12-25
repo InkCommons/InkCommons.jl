@@ -89,7 +89,8 @@ jobs:
         run: |
           cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
           cargo build --locked --release -p inkcommons-capi --example synthesize
-          cargo build --locked --release -p inkcommons-gesture --features serde --example gesture --example perturbations
+          cargo build --locked --release -p inkcommons-gesture --features serde \
+            --example gesture --example perturbations
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -109,7 +110,8 @@ jobs:
           git diff --exit-code -- test/fixtures/synthesis
       - name: Gesture fixtures equal the current native reference
         run: |
-          julia --project=. scripts/gesture_parity.jl recognition/target/release/examples/perturbations recognition/target/release/examples/gesture
+          examples=recognition/target/release/examples
+          julia --project=. scripts/gesture_parity.jl "$examples/perturbations" "$examples/gesture"
           git diff --exit-code -- test/fixtures/gesture
       - name: Engine tests
         env:
