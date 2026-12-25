@@ -314,3 +314,44 @@ end
     @test all(g -> DisplayFixtures.attr(g, "stroke") == "#000080", groups)
     @test_throws ArgumentError render(ink; color=1)
 end
+
+@testitem "Renderings without the colour extension" tags = [:unit, :display] begin
+    # A fresh process that never loads ColorTypes.jl: the extension stays
+    # unloaded, strings and symbols work unchanged, and other values are
+    # refused with a message that names the packages to load.
+    script = """
+    using InkCommons
+    @assert Base.get_extension(InkCommons, :InkCommonsColorTypesExt) === nothing
+    @assert !any(m -> nameof(m) === :ColorTypes, values(Base.loaded_modules))
+    ink = Ink([Stroke([Point(0, 0), Point(10, 5)])])
+    r = render(ink; color = "navy", background = :ivory)
+    @assert occursin("stroke=\\"navy\\"", r.svg) && occursin("fill=\\"ivory\\"", r.svg)
+    err = try
+        render(ink; color = (0, 0, 1))
+        nothing
+    catch e
+        e
+    end
+    @assert err isa ArgumentError && occursin("ColorTypes.jl", sprint(showerror, err))
+    print("ok")
+    """
+    cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(Base.active_project()) -e $script`
+    @test readchomp(cmd) == "ok"
+end
+
+@testitem "Transparent colours become rgba()" tags = [:unit, :display] setup = [
+    DisplayFixtures
+] begin
+    using ColorTypes: RGBA
+    using Colors: @colorant_str
+    ink = DisplayFixtures.synthetic("ecole-la-plume")
+    svg = DisplayFixtures.root(
+        render(ink; color=RGBA(0.1, 0.2, 0.6, 0.8), background=RGBA(1, 1, 1, 0.5)).svg
+    )
+    @test DisplayFixtures.attr(first(DisplayFixtures.elements(svg, "rect")), "fill") ==
+        "rgba(255,255,255,0.5)"
+    @test DisplayFixtures.attr(only(DisplayFixtures.elements(svg, "g")), "stroke") ==
+        "rgba(26,51,153,0.8)"
+    # An opaque Colorant gives the same drawing as its hex string.
+    @test render(ink; color=colorant"#1a3399").svg == render(ink; color="#1a3399").svg
+end
