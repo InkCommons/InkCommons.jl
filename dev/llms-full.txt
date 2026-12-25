@@ -893,7 +893,10 @@ render(ink; ruling = :seyes, background = "white", width = 420)
 Colours are CSS strings or symbols (`"navy"`, `:ivory`) or, once
 ColorTypes.jl or Colors.jl is loaded, any `Colorant`. Colors.jl converts
 the other colour spaces, such as `HSL` or `Lab`. On a background, the
-ruling and the labels take the ink colour.
+ruling and the labels take the ink colour. The support of `Colorant`s
+is a package extension, loaded with ColorTypes.jl: InkCommons does not
+depend on it, and without it strings and symbols work unchanged.
+A transparent colour is written as `rgba()`.
 
 ```julia
 using Colors
