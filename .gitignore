@@ -6,6 +6,7 @@
 
 # Root files
 !/.gitignore
+!.gitattributes
 !/.editorconfig
 !/.JuliaFormatter.toml
 !/.pre-commit-config.yaml
