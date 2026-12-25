@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Recognition
 
 [`recognize`](@ref) reads ink locally with the InkCommons engine: the same

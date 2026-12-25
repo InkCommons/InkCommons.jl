@@ -21,9 +21,12 @@ function stage(from::AbstractString, to::AbstractString)
     target = joinpath(GENERATED, to)
     mkpath(dirname(target))
     edit = relpath(from, dirname(target))
+    # The SPDX header of a root file is an HTML comment, which the Markdown
+    # parser of Julia renders as text: the copy leaves it out.
+    text = replace(read(from, String), r"\A<!--.*?-->\n*"s => "")
     open(target, "w") do io
         println(io, "```@meta\nEditURL = \"", edit, "\"\n```\n")
-        return write(io, read(from, String))
+        return write(io, text)
     end
     return joinpath("generated", to)
 end
@@ -75,6 +78,25 @@ makedocs(;
 )
 
 write_llms(joinpath(DOCS, "build"), SRC, PAGES, SITE, InkCommons)
+
+# No page may show a licence header or an HTML comment as text: the Julia
+# Markdown parser renders `<!-- ... -->` with its "--" turned into a dash.
+# Attribute values (source and edit links) are left out of the check.
+function rendered_leaks(build)
+    leaks = String[]
+    for (dir, _, files) in walkdir(build), file in files
+        endswith(file, ".html") || endswith(file, ".txt") || continue
+        path = joinpath(dir, file)
+        text = replace(read(path, String), r"(href|src|content)=\"[^\"]*\"" => "")
+        for marker in ("SPDX-", "<!–", "&lt;!--", "&lt;!–", "&lt;!&ndash;")
+            occursin(marker, text) && push!(leaks, "$(relpath(path, build)): $marker")
+        end
+    end
+    return leaks
+end
+
+leaks = rendered_leaks(joinpath(DOCS, "build"))
+isempty(leaks) || error("rendered licence headers or HTML comments:\n", join(leaks, "\n"))
 
 if get(ENV, "CI", nothing) == "true"
     deploydocs(;

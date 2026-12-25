@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Privacy
 
 Handwriting is personal data: a style profile can identify its writer. The

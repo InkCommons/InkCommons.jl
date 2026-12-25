@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Metrics
 
 Metrics are pure Julia. Each one has a method for a [`Stroke`](@ref) and one

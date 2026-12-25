@@ -12,7 +12,7 @@ path = [
   "test/Project.toml",
   "test/jet/Project.toml",
   "docs/src/assets/**",
-  "docs/src/index.md",
+  "docs/src/*.md",
   ".github/**",
 ]
 precedence = "aggregate"

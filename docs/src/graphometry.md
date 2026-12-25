@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Style profiles
 
 A style profile measures how someone writes: slant, proportions, spacing,

@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Reference: engine
 
 Recognition, synthesis, gesture comparison and style profiles, which run

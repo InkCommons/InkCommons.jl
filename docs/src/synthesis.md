@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Synthesis
 
 [`synthesize`](@ref) writes a text in a handwriting model of the InkCommons

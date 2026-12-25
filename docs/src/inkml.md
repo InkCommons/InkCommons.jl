@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # InkML
 
 InkCommons.jl reads and writes [W3C InkML](https://www.w3.org/TR/InkML/)

@@ -1,8 +1,3 @@
-<!--
-SPDX-FileCopyrightText: 2026 InkCommons contributors
-SPDX-License-Identifier: MIT
--->
-
 # Gesture comparison
 
 [`compare`](@ref) compares one line of a writer's ink with a hand of the

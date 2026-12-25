@@ -39,6 +39,14 @@ registered nor tagged.
 - The documentation is published to GitHub Pages from the gh-pages
   branch by the documentation workflow.
 
+### Fixed
+
+- Documentation pages no longer show their SPDX header as text: the
+  Julia Markdown parser renders an HTML comment, with its `--` turned into
+  a dash. The pages of `docs/src` are covered by `REUSE.toml` instead, the
+  copies of root files leave the header out, and the documentation build
+  fails if a page shows `SPDX-` or an HTML comment.
+
 ## [0.0.6] - 2026-12-25
 
 Milestone of phase 5 (not registered, not tagged).
