@@ -26,8 +26,9 @@ A reader of recognition requests. [`Engine`](@ref) runs the native library;
 other subtypes can stand in for it, for example in tests. A subtype
 implements `InkCommons.request(engine, call::Symbol, request) -> reply` for
 the calls `:text`, `:math` and `:page` (recognition), `:synthesize`
-(synthesis) or `:gesture` (gesture comparison), with requests and replies as dictionaries of the JSON of the C
-interface.
+(synthesis), `:gesture` (gesture comparison), `:profile` or
+`:population` (style profiles), with requests and replies as dictionaries
+of the JSON of the C interface.
 """
 abstract type AbstractEngine end
 
@@ -47,10 +48,12 @@ struct Library
     page::Ptr{Cvoid}
     engine_free::Ptr{Cvoid}
     reply_free::Ptr{Cvoid}
-    # Added to ABI version 1 later (ADR 0046 and 0047 of the recognition
-    # repository): C_NULL in an older library.
+    # Added to ABI version 1 later (ADR 0046, 0047 and 0048 of the
+    # recognition repository): C_NULL in an older library.
     synthesize::Ptr{Cvoid}
     gesture::Ptr{Cvoid}
+    profile::Ptr{Cvoid}
+    population::Ptr{Cvoid}
 end
 
 const LIBRARY = Ref{Union{Nothing,Library}}(nothing)
@@ -127,6 +130,8 @@ function _open_library(path::String)
         pointers...,
         _symbol(handle, :inkcommons_synthesize),
         _symbol(handle, :inkcommons_compare_gesture),
+        _symbol(handle, :inkcommons_style_profile),
+        _symbol(handle, :inkcommons_style_population),
     )
 end
 
@@ -233,6 +238,8 @@ function _function(lib::Library, call::Symbol)
     call === :page && return lib.page
     call === :synthesize && return _added(lib, lib.synthesize, "synthesis")
     call === :gesture && return _added(lib, lib.gesture, "gesture comparison")
+    call === :profile && return _added(lib, lib.profile, "style profiles")
+    call === :population && return _added(lib, lib.population, "style profiles")
     return throw(ArgumentError("unknown engine call $(repr(call))"))
 end
 
@@ -240,7 +247,7 @@ end
     request(engine::AbstractEngine, call::Symbol, request::AbstractDict) -> reply
 
 Send one request of the C interface (`call` is `:text`, `:math`, `:page`,
-`:synthesize` or `:gesture`) and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
+`:synthesize`, `:gesture`, `:profile` or `:population`) and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
 engine refuses the request.
 """
 function request(engine::Engine, call::Symbol, req::AbstractDict)
@@ -251,16 +258,17 @@ end
     NativeLibrary()
 
 The native library without any model: enough for page analysis, for
-[`synthesize`](@ref) and for [`compare`](@ref) with given truth spans,
-none of which needs a model file. It answers `:page`, `:synthesize` and
-`:gesture`.
+[`synthesize`](@ref), for [`compare`](@ref) with given truth spans and
+for [`population`](@ref), none of which needs a model file. It answers
+`:page`, `:synthesize`, `:gesture` and `:population`.
 """
 struct NativeLibrary <: AbstractEngine end
 
 function request(::NativeLibrary, call::Symbol, req::AbstractDict)
-    call in (:page, :synthesize, :gesture) || throw(
+    call in (:page, :synthesize, :gesture, :population) || throw(
         ArgumentError(
-            "NativeLibrary answers only :page, :synthesize and :gesture, not $(repr(call))",
+            "NativeLibrary answers only :page, :synthesize, :gesture and " *
+            ":population, not $(repr(call))",
         ),
     )
     return _call(library(), nothing, C_NULL, call, req)

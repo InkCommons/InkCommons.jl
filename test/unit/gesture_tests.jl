@@ -111,7 +111,7 @@ end
         ink, Connected(); engine=StubGesture.StubComparer(reply, Any[])
     )
     # An older library reports that it predates gesture comparison.
-    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 10)...)
+    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 12)...)
     err = try
         InkCommons._function(old, :gesture)
     catch x

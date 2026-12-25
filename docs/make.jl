@@ -46,9 +46,10 @@ const PAGES = [
     "Recognition" => "recognition.md",
     "Synthesis" => "synthesis.md",
     "Gesture comparison" => "gesture.md",
+    "Style profiles" => "graphometry.md",
     "API design" => "design.md",
     "Privacy" => "privacy.md",
-    "Reference" => "api.md",
+    "Reference" => ["Core" => "api.md", "Engine" => "api-engine.md"],
     "Project" => [
         "Roadmap" => roadmap,
         "Requirements" => requirements,

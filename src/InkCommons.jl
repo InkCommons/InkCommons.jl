@@ -8,9 +8,9 @@ Julia entry point to the InkCommons ink and gesture tools.
 
 The pure-Julia core holds the ink types, the InkML reader and writer for the
 InkCommons profile v1, geometric operations and metrics. It has no binary
-dependency. Recognition, synthesis and gesture comparison run in the
-native engine library, loaded on first use from `INKCOMMONS_LIB`. See the
-documentation for the roadmap of the later phase (graphometry).
+dependency. Recognition, synthesis, gesture comparison and style profiles
+(graphometry) run in the native engine library, loaded on first use from
+`INKCOMMONS_LIB`.
 """
 module InkCommons
 
@@ -42,6 +42,8 @@ export synthesize, truthspans, NativeLibrary
 export compare, GestureReport, LetterReport, StrokeMatch, GestureFinding, GestureSettings
 export letters, findings, abstentions
 export GESTURE_STATUSES, FINDING_KINDS
+export StyleProfile, PopulationProfile, MeasureComparison, profile, population
+export measures, joins, nwriters
 
 include("types.jl")
 include("profile.jl")
@@ -61,5 +63,7 @@ include("synthesis/synthesize.jl")
 include("gesture/settings.jl")
 include("gesture/report.jl")
 include("gesture/compare.jl")
+include("graphometry/schema.jl")
+include("graphometry/profiles.jl")
 
 end # module InkCommons

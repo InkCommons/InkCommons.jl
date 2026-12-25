@@ -97,7 +97,7 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
 | SYN-001 | Must | 0.0.4 | When given a text, a school hand and a seed, the package shall synthesise the same ink for the same inputs. |
-| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style through the graphometry fit of the engine. |
 | SYN-003 | Must | 0.0.4 | The package shall provide one `SchoolHand` type per hand of the cursive engine, mapped to the engine name of that hand. |
 | SYN-004 | Must | 0.0.4 | When the text is longer than one line, the package shall wrap it into lines of at most `linewidth` characters, keeping newlines, and write line `i` with the seed `seed + i`. |
 | SYN-005 | Must | 0.0.4 | The package shall return an `Ink` of the InkML profile v1 with the text as truth, a truth span for every letter and the strokes in the hand's stroke order. |
@@ -115,13 +115,18 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| GRA-001 | Must | 0.0.6 | When `profile(samples; texts)` is called, the package shall return a `StyleProfile` in the `inkcommons-style-profile` version 1 format. |
-| GRA-002 | Must | 0.0.6 | The package shall read and write style profiles and validate them against the schema. |
+| GRA-001 | Must | 0.0.6 | When `profile(samples; texts)` is called, the package shall align each line to its text with the engine's text model and return a `StyleProfile` in the `inkcommons-style-profile` version 1 format, built by the graphometry crate of the engine. |
+| GRA-002 | Must | 0.0.6 | The package shall read and write style profiles and validate them against the schema `style-profile.v1.json`. |
 | GRA-003 | Must | 0.0.6 | When writing a style profile, the package shall create the file with mode `600`. |
 | GRA-004 | Must | 0.0.6 | If the target path of a style profile is inside a git work tree and `force` is not `true`, then the package shall refuse to write it. |
-| GRA-005 | Must | 0.0.6 | If a population profile pools fewer than five writers, then the package shall mark it as not publishable. |
-| GRA-006 | Must | 0.0.6 | The documentation shall use synthetic writers only in its examples and shall include a privacy page. |
+| GRA-005 | Must | 0.0.6 | If a population profile pools fewer than five writers, then the package shall mark it as not publishable and refuse to write it. |
+| GRA-006 | Must | 0.0.6 | The documentation, examples and tests shall use synthetic writers only, and the documentation shall include a privacy page. |
 | GRA-007 | Won't | 0.0.6 | The package will not upload profiles or samples anywhere. |
+| GRA-008 | Must | 0.0.6 | When `population(profiles)` is called with individual profiles, the package shall return a `PopulationProfile` pooled by the engine, with its exported form only from five writers. |
+| GRA-009 | Must | 0.0.6 | When `compare(p, pop)` is called, the package shall return a z-score per measure and, for a population built in the session, a percentile. |
+| GRA-010 | Must | 0.0.6 | The package shall give the same profiles, populations, comparisons and profile synthesis as the `style` example of the engine on synthetic writers. |
+| GRA-011 | Must | 0.0.6 | If the engine library predates style profiles, then `profile` and `population` shall throw an error saying so. |
+| GRA-012 | Must | 0.0.6 | When writing a population, the package shall write only its exported form, never the pooled profile or the member profiles. |
 
 ## Engine delivery (ENG)
 

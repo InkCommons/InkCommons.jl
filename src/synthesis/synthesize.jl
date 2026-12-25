@@ -9,7 +9,8 @@
 """Longest line the cursive engine writes in one call, in characters."""
 const ENGINE_LINE_LIMIT = 128
 
-function _synthesis_request(text, hand::SchoolHand, seed, language, linewidth, linespacing)
+# `writer` is `"hand" => engine name` or `"profile" => style profile JSON`.
+function _synthesis_request(text, writer::Pair, seed, language, linewidth, linespacing)
     0 <= seed <= typemax(UInt64) ||
         throw(ArgumentError("the seed must be in 0:typemax(UInt64), got $seed"))
     linewidth === nothing ||
@@ -18,7 +19,7 @@ function _synthesis_request(text, hand::SchoolHand, seed, language, linewidth, l
     req = Dict{String,Any}(
         "version" => 1,
         "text" => String(text),
-        "hand" => enginename(hand),
+        writer,
         "seed" => UInt64(seed),
         "language" => String(language),
     )
@@ -70,7 +71,9 @@ function synthesize(
     linespacing::Union{Nothing,Real}=nothing,
     engine::AbstractEngine=NativeLibrary(),
 )
-    req = _synthesis_request(text, hand, seed, language, linewidth, linespacing)
+    req = _synthesis_request(
+        text, "hand" => enginename(hand), seed, language, linewidth, linespacing
+    )
     reply = request(engine, :synthesize, req)
     return read(IOBuffer(String(reply["inkml"])), Ink)
 end

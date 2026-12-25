@@ -44,8 +44,12 @@ function docstrings_text(mod::Module)
     return String(take!(io))
 end
 
-"""Turn a Documenter Markdown source into plain Markdown."""
-function plain_markdown(text::AbstractString, mod::Module)
+"""
+Turn a Documenter Markdown source into plain Markdown. The docstrings of
+`mod` are written once, at the first `@autodocs` block (`emitted` records
+it), even when the reference spans several pages.
+"""
+function plain_markdown(text::AbstractString, mod::Module, emitted=Ref(false))
     out = IOBuffer()
     lines = split(text, '\n')
     i = 1
@@ -66,8 +70,9 @@ function plain_markdown(text::AbstractString, mod::Module)
         if kind == "example" || kind == "repl" || kind == "setup"
             println(out, "```julia\n", body, "\n```")
         elseif kind == "docs" || kind == "autodocs"
-            if kind == "autodocs" || !occursin(r"^\s*InkCommons\s*$", body)
+            if (kind == "autodocs" || !occursin(r"^\s*InkCommons\s*$", body)) && !emitted[]
                 println(out, docstrings_text(mod))
+                emitted[] = true
             end
         end
         # @meta and @raw blocks carry no prose for readers.
@@ -93,9 +98,10 @@ function write_llms(build, src, pages, site, mod::Module)
     end
     open(joinpath(build, "llms-full.txt"), "w") do io
         println(io, "# ", nameof(mod), ".jl\n")
+        emitted = Ref(false)
         for (title, path) in entries
             println(io, "\n<!-- page: ", title, " (", page_url(site, path), ") -->\n")
-            print(io, plain_markdown(read(joinpath(src, path), String), mod))
+            print(io, plain_markdown(read(joinpath(src, path), String), mod, emitted))
         end
     end
     return nothing

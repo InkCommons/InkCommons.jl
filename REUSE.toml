@@ -62,3 +62,13 @@ path = "test/fixtures/gesture/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 InkCommons contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# Style profiles of synthetic writers (cursive engine lines) and the lines
+# written in their style, from the style example of crates/capi; the
+# vendored style profile schema v1 of the recognition repository. Kept as
+# generated or copied: no comment is added.
+path = ["test/fixtures/graphometry/**", "src/graphometry/style-profile.v1.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 InkCommons contributors"
+SPDX-License-Identifier = "MIT"

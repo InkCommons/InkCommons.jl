@@ -90,7 +90,7 @@ end
 end
 
 @testitem "An older library reports that it predates synthesis" tags = [:unit, :synthesis] begin
-    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 10)...)
+    old = InkCommons.Library(ntuple(i -> i == 2 ? "old.so" : C_NULL, 12)...)
     err = try
         InkCommons._function(old, :synthesize)
     catch e

@@ -29,7 +29,7 @@ features:
     link: /getting-started/
   - icon: 🔒
     title: Local and private
-    details: No network access; graphometry follows strict privacy rules.
+    details: Everything runs locally; style profiles follow strict privacy rules.
     link: /privacy/
 ---
 ```
@@ -37,9 +37,10 @@ features:
 # InkCommons.jl
 
 InkCommons.jl is the Julia entry point to the InkCommons ink and gesture
-tools. Its core is pure Julia. Later milestones add metrics, recognition,
-synthesis, gesture comparison and graphometry; see the
-[roadmap](generated/ROADMAP.md) and the [API design](design.md).
+tools. Its core is pure Julia. With the native engine library it adds
+recognition, synthesis, gesture comparison and style profiles
+(graphometry); see the [roadmap](generated/ROADMAP.md) and the
+[API design](design.md).
 
 ## Installation
 

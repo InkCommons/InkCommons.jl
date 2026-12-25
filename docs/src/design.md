@@ -48,7 +48,7 @@ call, request)` on an `AbstractEngine`, so tests and other back ends can
 stand in for the native `Engine`. See [Recognition](recognition.md) for the
 implemented API.
 
-## Synthesis (0.0.4, implemented for school hands)
+## Synthesis (0.0.4 and 0.0.6, implemented)
 
 ```julia
 abstract type SchoolHand end
@@ -113,7 +113,7 @@ measurements, stroke matches and `GestureFinding`s. Abstentions are
 statuses, never empty findings presented as good handwriting. See
 [Gesture comparison](gesture.md) for the implemented API.
 
-## Graphometry (0.0.6)
+## Graphometry (0.0.6, implemented)
 
 ```julia
 p = profile(samples; texts)          # -> StyleProfile (inkcommons-style-profile v1)
@@ -127,4 +127,19 @@ write("writer.json", p)              # mode 600, refused inside a git work tree
 `compare` is one generic function: its methods for `(Ink, SchoolHand)` and
 `(StyleProfile, PopulationProfile)` answer the same question, "how does this
 writing differ from that reference", for different inputs. See
+[Style profiles](graphometry.md) for the implemented API and
 [Privacy](privacy.md) for the safeguards.
+
+- The C interface stays thin (recognition ADR 0048): profiles cross it as
+  JSON, unchanged, and the measures, the alignment, the pooling rules and
+  the fit stay in `crates/graphometry`. Their fixes reach the package with
+  a new engine build, without API changes.
+- A `PopulationProfile` holds the pooled `StyleProfile`, its exported form
+  (or `nothing` below five writers), the writer count per element and the
+  member profiles, kept in memory only so that `compare` gives
+  percentiles. A population read from a file has only its exported form:
+  `compare` gives z-scores from its between-writer summaries, without
+  percentiles.
+- Files are validated against the schema with a small validator of the
+  JSON Schema 2020-12 keywords the schema uses; an unknown keyword is an
+  error, so a schema update cannot be half-checked.
