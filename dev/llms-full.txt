@@ -386,9 +386,18 @@ prior at weight 0.25 for formulas.
 
 ## Engine library
 
-The engine is a native library. Until it is published as a release and
-delivered as lazy artifacts ([ADR 0001](generated/adr/0001-native-engine-delivery.md)),
-point the `INKCOMMONS_LIB` environment variable at a local build:
+The engine is a native library, `crates/capi` of the recognition
+repository. Its releases (tags `capi-v*`) are delivered as a lazy artifact
+([ADR 0001](generated/adr/0001-native-engine-delivery.md)): the first call
+of an engine function downloads the library for the platform from the
+release (about 1.3 MB), checks its SHA-256 and tree hash, and keeps it in
+the Julia artifact store. Prebuilt platforms: Linux x86_64 and aarch64
+(glibc), macOS x86_64 and aarch64, Windows x86_64. The current release is
+`capi-v0.1.0`.
+
+To use a local build instead (engine development, another platform), set
+the `INKCOMMONS_LIB` environment variable; the artifact is then never
+downloaded:
 
 ```sh
 git clone https://github.com/InkCommons/inkcommons-recognition
@@ -397,10 +406,12 @@ cargo build --locked --release -p inkcommons-capi
 export INKCOMMONS_LIB=$PWD/target/release/libinkcommons.so   # .dylib on macOS, inkcommons.dll on Windows
 ```
 
-The package checks the C ABI version of the library when it loads it. Without
-a library, recognition throws an error that names `INKCOMMONS_LIB`;
-[`engine_available`](@ref) tells whether one can be loaded. The rest of the
-package never loads it.
+The package checks the C ABI version of the library when it loads it. On
+a platform without a prebuilt library and without `INKCOMMONS_LIB`, engine
+functions throw an error that names `INKCOMMONS_LIB`;
+[`engine_available`](@ref) tells whether a library can be loaded (it
+downloads the artifact if needed). The rest of the package never loads
+it.
 
 ## Models
 
@@ -522,8 +533,9 @@ write, with an [`EngineError`](@ref) naming the line.
 
 ## Engine library
 
-Synthesis uses the same library as [Recognition](recognition.md), named by
-`INKCOMMONS_LIB`, without loading any model. It needs a build of
+Synthesis uses the same library as [Recognition](recognition.md), the
+release artifact or a build named by `INKCOMMONS_LIB`, without loading any
+model. It needs a build of
 `inkcommons-capi` that has `inkcommons_synthesize`, added to C ABI version 1
 by recognition PR #360 (its ADR 0046). An older library is still loaded for
 recognition, and `synthesize` reports that it predates synthesis.
@@ -654,7 +666,8 @@ any change.
 
 ## Engine library
 
-Gesture comparison uses the library named by `INKCOMMONS_LIB`, through
+Gesture comparison uses the engine library (see
+[Recognition](recognition.md)), through
 `InkCommons.request(engine, :gesture, request)`. It needs a build of
 `inkcommons-capi` that has `inkcommons_compare_gesture`, added to C ABI
 version 1 by recognition PR #362 (its ADR 0047). An older library still
@@ -981,10 +994,13 @@ rules, and the rest of the package follows the first one.
 
 - **Local only.** The package never uploads ink, profiles or results, and
   it never fetches data referenced by an InkML document. Recognition runs
-  on the machine. Its only network access is the download of the published
-  model files from the Hugging Face Hub, at pinned revisions with SHA-256
-  checks, on first use (see [Recognition](recognition.md)); no ink, text
-  or result is sent with it. Synthesis needs no model and no network.
+  on the machine. Its only network accesses are two downloads on first use,
+  with nothing sent but the request for the file: the engine library from
+  its GitHub release, checked by SHA-256 and tree hash (none when
+  `INKCOMMONS_LIB` names a local build), and the published model files
+  from the Hugging Face Hub, at pinned revisions with SHA-256 checks (see
+  [Recognition](recognition.md)). No ink, text or result is sent. Synthesis
+  needs no model.
   Gesture reports are computed on the machine too; they hold the text and
   links to the writer's ink, so treat them like the ink. Style profiles,
   populations and comparisons are computed on the machine as well; the
@@ -1031,7 +1047,7 @@ InkCommons
 
 Julia entry point to the InkCommons ink and gesture tools.
 
-The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition, synthesis, gesture comparison and style profiles (graphometry) run in the native engine library, loaded on first use from `INKCOMMONS_LIB`.
+The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition, synthesis, gesture comparison and style profiles (graphometry) run in the native engine library, downloaded on first use as a lazy artifact, or loaded from `INKCOMMONS_LIB` when it is set.
 
 
 ---
@@ -2520,9 +2536,10 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
-| ENG-001 | Must | Later | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
+| ENG-001 | Must | Unreleased | When the engine library has a release, the package shall consume it as lazy artifacts with SHA-256 checksums for Linux x86_64 and aarch64, macOS x86_64 and aarch64 and Windows x86_64 ([ADR 0001](adr/0001-native-engine-delivery.md)). |
 | ENG-002 | Won't | 0.0.3 | The package will not depend on a JLL package for the engine. |
-| ENG-003 | Must | 0.0.3 | Until the engine library has a release, CI shall build it from a pinned commit of the recognition repository and run the engine tests with it. |
+| ENG-003 | Must | 0.0.3 | CI shall build the engine library and its reference examples from a pinned commit of the recognition repository (the commit of the released artifacts once there is a release) and run the parity and engine tests with it. |
+| ENG-004 | Must | Unreleased | CI shall download and load the engine library artifact on each of its five platforms. |
 
 <!-- page: 0001 · Deliver the native engine as lazy artifacts from GitHub releases (https://inkcommons.github.io/InkCommons.jl/dev/generated/adr/0001-native-engine-delivery/) -->
 
@@ -2622,6 +2639,24 @@ native code, for instance on platforms without a prebuilt library.
   example from a pinned recognition commit, and checks that the vendored
   schema equals the one of that commit.
 
+## Status after 0.0.6: first release
+
+- The maintainer approved publishing the binaries on 2026-12-25. The
+  recognition repository released `capi-v0.1.0` (commit 558fb58): five
+  archives, one per platform, and `SHA256SUMS` (points 2 and 3).
+- `Artifacts.toml` has one lazy `inkcommons_capi` entry per platform with
+  its `sha256` and `git-tree-sha1`, written by
+  `scripts/capi_artifacts.jl` from the release, and the package depends on
+  `LazyArtifacts` (point 4). `INKCOMMONS_LIB` still takes precedence and
+  then nothing is downloaded (point 5).
+- CI loads the artifact on the five platforms: the test job on Linux
+  x86_64 and Windows x86_64, the artifact job on Linux aarch64 and macOS
+  arm64 and x86_64. The engine job builds the library at the release
+  commit, so parity runs the released code.
+- The style profile schema is not part of the library. The release
+  emitted `n_of` units the schema lacked (recognition #382, fixed by #383
+  without a new build); the vendored schema follows the fixed commit.
+
 <!-- page: Changelog (https://inkcommons.github.io/InkCommons.jl/dev/generated/CHANGELOG/) -->
 
 # Changelog
@@ -2637,12 +2672,26 @@ registered nor tagged.
 
 ### Added
 
+- The engine library is delivered as a lazy artifact: `Artifacts.toml`
+  has one `inkcommons_capi` entry per platform (Linux x86_64 and aarch64
+  with glibc, macOS x86_64 and aarch64, Windows x86_64) from the
+  `capi-v0.1.0` release of the recognition repository, with its SHA-256
+  and tree hash. The first engine call downloads it; `INKCOMMONS_LIB`
+  still names a local build and then nothing is downloaded.
+  `scripts/capi_artifacts.jl` writes `Artifacts.toml` for a release.
+- CI loads the artifact on its five platforms (artifact job on Linux
+  aarch64 and macOS, test job on Linux x86_64 and Windows).
 - `.gitattributes`: LF line endings for every text file, so the parity
   fixtures are identical on every platform, and the fixtures and the
   vendored schema marked as generated and vendored.
 
 ### Changed
 
+- The engine CI job builds the library at the commit of `capi-v0.1.0`
+  (558fb58), and the parity fixtures of style profiles follow its
+  graphometry changes. The vendored style profile schema follows the fix
+  of recognition #383, which lists the `line_pairs` and `pages` units of
+  the layout measures.
 - The documentation is published to GitHub Pages from the gh-pages
   branch by the documentation workflow.
 
