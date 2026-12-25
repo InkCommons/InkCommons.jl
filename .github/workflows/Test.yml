@@ -58,11 +58,11 @@ jobs:
           julia --project=test/jet test/jet/runjet.jl
 
   engine:
-    # Recognition and synthesis against the native engine: build the C
-    # interface library (crates/capi), its synthesize example and the inkrec
-    # command line of inkcommons-recognition at a pinned commit, check that
-    # the parity fixtures equal what inkrec and the example print now, then
-    # run the engine tests with INKCOMMONS_LIB. Replaced by
+    # Recognition, synthesis and gesture comparison against the native
+    # engine: build the C interface library (crates/capi), the inkrec
+    # command line and the reference examples of inkcommons-recognition at
+    # a pinned commit, check that the parity fixtures equal what they print
+    # now, then run the engine tests with INKCOMMONS_LIB. Replaced by
     # lazy artifacts once the library has a release (ADR 0001).
     name: Engine - Julia ${{ matrix.version }}
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
       matrix:
         version: ["1.10", "1.13"]
     env:
-      RECOGNITION_COMMIT: 992176a3211d9d97db5ff698f60b317a3d1ce1bb
+      RECOGNITION_COMMIT: 080320007d64081d440eeceee202e3f31c92db5a
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -89,6 +89,7 @@ jobs:
         run: |
           cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
           cargo build --locked --release -p inkcommons-capi --example synthesize
+          cargo build --locked --release -p inkcommons-gesture --features serde --example gesture --example perturbations
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -106,6 +107,10 @@ jobs:
         run: |
           julia --project=. scripts/synthesis_parity.jl recognition/target/release/examples/synthesize
           git diff --exit-code -- test/fixtures/synthesis
+      - name: Gesture fixtures equal the current native reference
+        run: |
+          julia --project=. scripts/gesture_parity.jl recognition/target/release/examples/perturbations recognition/target/release/examples/gesture
+          git diff --exit-code -- test/fixtures/gesture
       - name: Engine tests
         env:
           INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so

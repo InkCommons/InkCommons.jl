@@ -113,3 +113,23 @@ loads for recognition and synthesis, and `compare` reports that the
 library predates gesture comparison. Truth alignment uses
 [`NativeLibrary`](@ref), without any model; text alignment uses
 [`default_engine`](@ref) unless `engine` is given.
+
+## Parity with the native engine
+
+The engine tests compare `compare` with the `gesture` example of
+`crates/gesture`, built from the same recognition commit, in its `truth`
+and `align` modes. The fixtures in `test/fixtures/gesture` are the
+controlled perturbations of the gesture tests of the recognition
+repository, written by its `perturbations` example: a reversed t bar, a
+dot before the body, a split stroke, a missing dot, a continuous bar, a
+distant bar, a short ascender, a sheared line and a distorted path, plus
+unchanged scaled lines and the synthetic samples of the recognition tests.
+The expected reports come from
+
+```sh
+cargo build --release -p inkcommons-gesture --features serde --example gesture --example perturbations
+just parity-gesture path/to/examples/perturbations path/to/examples/gesture path/to/libinkcommons.so
+```
+
+The continuous integration regenerates them with the pinned commit and
+fails on any difference.

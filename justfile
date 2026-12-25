@@ -75,3 +75,12 @@ parity-synthesis example lib:
     julia +{{current}} --project=. scripts/synthesis_parity.jl {{example}}
     git diff --exit-code -- test/fixtures/synthesis
     INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'
+
+# Regenerate the gesture parity fixtures with the `perturbations` and
+# `gesture` examples of crates/gesture built at the recognition commit of the
+# engine CI job, then run the engine tests with the C interface library `lib`
+# of the same build
+parity-gesture perturbations gesture lib:
+    julia +{{current}} --project=. scripts/gesture_parity.jl {{perturbations}} {{gesture}}
+    git diff --exit-code -- test/fixtures/gesture
+    INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'
