@@ -966,6 +966,15 @@ report = compare(sheared, Ecole(); engine = recorded("truth-lit-sheared"))
 render(sheared, report)
 ```
 
+The colours of results are keywords, given like `color`: `boxcolor` for
+readings, `minorcolor` and `majorcolor` for gesture findings. The
+defaults come from the Okabe-Ito palette, readable with colour vision
+deficiencies.
+
+```julia
+render(sheared, report; minorcolor = colorant"mediumpurple", majorcolor = :crimson)
+```
+
 Ink returned by [`synthesize`](@ref) is an `Ink` and displays directly.
 [`sidebyside`](@ref) draws several inks at the same scale, aligned on
 their baselines, for example a writer's ink next to a school hand:
@@ -2364,10 +2373,10 @@ write("la-plume.html", render(ink; animate = true, speed = 2))
 See also [`sidebyside`](@ref). Throws an `ArgumentError` for ink with no point.
 
 ```julia
-render(ink, r::Recognition; kwargs...) -> Rendering
+render(ink, r::Recognition; boxcolor, kwargs...) -> Rendering
 ```
 
-Draw `ink` with the reading `r` made from it: a box and the recognised text over each word when the best candidate links words to the ink, over the whole reading otherwise. A formula is labelled with its LaTeX. For a page read with [`Auto`](@ref), every text line and formula is drawn this way, and drawings get a dashed box. The keywords are those of [`render`](@ref).
+Draw `ink` with the reading `r` made from it: a box and the recognised text over each word when the best candidate links words to the ink, over the whole reading otherwise. A formula is labelled with its LaTeX. For a page read with [`Auto`](@ref), every text line and formula is drawn this way, and drawings get a dashed box. `boxcolor` is the colour of the boxes and labels (Okabe-Ito blue `"#0072b2"` by default), given like the `color` of [`render`](@ref): a CSS string, a `Symbol` or a `Colorant`. The other keywords are those of [`render`](@ref).
 
 ```julia
 r = recognize(ink, TextContent())
@@ -2375,10 +2384,10 @@ render(ink, r)
 ```
 
 ```julia
-render(ink, report::GestureReport; kwargs...) -> Rendering
+render(ink, report::GestureReport; minorcolor, majorcolor, kwargs...) -> Rendering
 ```
 
-Draw `ink` with the letters of a gesture comparison that have findings highlighted, in orange for minor and vermilion for major findings, and a legend that lists each letter with the kinds of its findings. Withheld letters are not highlighted: they have no finding. `report` must come from `compare(ink, hand; …)` on this ink. The keywords are those of [`render`](@ref).
+Draw `ink` with the letters of a gesture comparison that have findings highlighted, in `minorcolor` for minor and `majorcolor` for major findings (Okabe-Ito orange `"#e69f00"` and vermilion `"#d55e00"` by default, readable with colour vision deficiencies; a CSS string, a `Symbol` or a `Colorant`), and a legend that lists each letter with the kinds of its findings. Withheld letters are not highlighted: they have no finding. `report` must come from `compare(ink, hand; …)` on this ink. The keywords are those of [`render`](@ref).
 
 ```julia
 report = compare(ink, Ecole(); text = "lune")
@@ -2872,6 +2881,7 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | DIS-013 | Must | 0.0.7 | The documentation and tests of the display shall use synthetic ink only. |
 | DIS-014 | Won't | 0.0.7 | The display will not load scripts, styles or fonts from the network. |
 | DIS-015 | Should | Unreleased | Where ColorTypes.jl is loaded, `render` shall accept any `Colorant` as `color` or `background`, with no dependency of the package on it. |
+| DIS-016 | Could | Unreleased | When `render(ink, result)` is given `boxcolor`, `minorcolor` or `majorcolor`, the package shall draw the boxes, labels and finding highlights of the result in those colours instead of the Okabe-Ito defaults. |
 
 <!-- page: 0001 · Deliver the native engine as lazy artifacts from GitHub releases (https://inkcommons.github.io/InkCommons.jl/dev/generated/adr/0001-native-engine-delivery/) -->
 
@@ -3010,6 +3020,9 @@ registered nor tagged.
   `Lab`), through the package extension `InkCommonsColorTypesExt`, loaded
   with ColorTypes.jl only: no new dependency. Symbols such as `:ivory`
   name CSS colours.
+- The colours of results are keywords: `render(ink, r::Recognition;
+  boxcolor)` and `render(ink, report::GestureReport; minorcolor,
+  majorcolor)`, with the Okabe-Ito blue, orange and vermilion as defaults.
 
 ### Fixed
 
