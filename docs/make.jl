@@ -44,6 +44,7 @@ const PAGES = [
     "InkML" => "inkml.md",
     "Metrics" => "metrics.md",
     "Recognition" => "recognition.md",
+    "Synthesis" => "synthesis.md",
     "API design" => "design.md",
     "Privacy" => "privacy.md",
     "Reference" => "api.md",

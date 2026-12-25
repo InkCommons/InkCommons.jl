@@ -14,6 +14,25 @@ registered nor tagged.
 
 ## [Unreleased]
 
+### Added
+
+- Synthesis with the cursive engine through `inkcommons_synthesize` of the
+  native C interface: `synthesize(text, hand::SchoolHand; seed, language,
+  linewidth, linespacing)` returns an `Ink` of the InkML profile v1 with
+  the text as truth, per-letter truth spans and the hand's stroke order.
+  Text of any length is wrapped into lines of at most 128 characters, with
+  the seed `seed + i` for line `i`.
+- One `SchoolHand` type per hand of the engine: `Connected`, `Everyday`,
+  `Anglaise`, `Ronde`, `Manuscript`, `Ecole`, `Anglaise1900`,
+  `Traditionnelle`, `Ecriture2013A` and `Ecriture2013B`, with
+  `enginename`, `schoolhand` and `SCHOOL_HANDS`.
+- `truthspans(ink)`: the truth alignment of the profile as `TextSpan`s.
+- `NativeSynthesizer`, the engine library without models, and the
+  `:synthesize` call of `InkCommons.request`. A library that predates
+  synthesis still loads for recognition.
+- The design of `StyleProfile` and of `synthesize(text, p::StyleProfile;
+  seed)` for milestone 0.0.6.
+
 ## [0.0.3] - 2026-12-25
 
 Milestone of phase 2 (not registered, not tagged).

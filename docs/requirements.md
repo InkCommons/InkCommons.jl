@@ -97,7 +97,13 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | ID | Priority | Milestone | Requirement |
 | --- | --- | --- | --- |
 | SYN-001 | Must | 0.0.4 | When given a text, a school hand and a seed, the package shall synthesise the same ink for the same inputs. |
-| SYN-002 | Should | 0.0.4 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-002 | Should | 0.0.6 | When given a text, a style profile and a seed, the package shall synthesise ink in that style. |
+| SYN-003 | Must | 0.0.4 | The package shall provide one `SchoolHand` type per hand of the cursive engine, mapped to the engine name of that hand. |
+| SYN-004 | Must | 0.0.4 | When the text is longer than one line, the package shall wrap it into lines of at most `linewidth` characters, keeping newlines, and write line `i` with the seed `seed + i`. |
+| SYN-005 | Must | 0.0.4 | The package shall return an `Ink` of the InkML profile v1 with the text as truth, a truth span for every letter and the strokes in the hand's stroke order. |
+| SYN-006 | Must | 0.0.4 | The package shall give the same ink as the `synthesize` example of the C interface built from the same commit, on the synthetic parity texts. |
+| SYN-007 | Must | 0.0.4 | If the engine library predates synthesis, then `synthesize` shall throw an error saying so, and recognition shall keep working. |
+| SYN-008 | Won't | 0.0.4 | Synthesis will not need a model file or network access. |
 | GES-001 | Must | 0.0.5 | When `compare(ink, hand)` is called with a school hand, the package shall return a per-letter report. |
 
 ## Graphometry (GRA)

@@ -14,7 +14,7 @@ rest of the package already follows the first one.
   on the machine. Its only network access is the download of the published
   model files from the Hugging Face Hub, at pinned revisions with SHA-256
   checks, on first use (see [Recognition](recognition.md)); no ink, text
-  or result is sent with it.
+  or result is sent with it. Synthesis needs no model and no network.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path

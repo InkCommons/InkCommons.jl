@@ -8,9 +8,9 @@ Julia entry point to the InkCommons ink and gesture tools.
 
 The pure-Julia core holds the ink types, the InkML reader and writer for the
 InkCommons profile v1, geometric operations and metrics. It has no binary
-dependency. Recognition runs in the native engine library, loaded on first
-use from `INKCOMMONS_LIB`. See the documentation for the roadmap of later
-phases (synthesis, gesture comparison and graphometry).
+dependency. Recognition and synthesis run in the native engine library,
+loaded on first use from `INKCOMMONS_LIB`. See the documentation for the
+roadmap of later phases (gesture comparison and graphometry).
 """
 module InkCommons
 
@@ -35,6 +35,10 @@ export Recognition, StrokeRange, TextSpan, TextCandidate, MathSymbol, MathRelati
 export MathCandidate, ModelId, candidates, best, regions, drawings, unresolved
 export AbstractEngine, Engine, EngineError, default_engine, engine_available
 export ModelBundle, TEXT_MODEL, MATH_MODEL, download_models
+export SchoolHand, SCHOOL_HANDS, schoolhand, enginename
+export Connected, Everyday, Anglaise, Ronde, Manuscript
+export Ecole, Anglaise1900, Traditionnelle, Ecriture2013A, Ecriture2013B
+export synthesize, truthspans, NativeSynthesizer
 
 include("types.jl")
 include("profile.jl")
@@ -49,5 +53,7 @@ include("recognition/types.jl")
 include("recognition/engine.jl")
 include("recognition/models.jl")
 include("recognition/recognize.jl")
+include("synthesis/hands.jl")
+include("synthesis/synthesize.jl")
 
 end # module InkCommons

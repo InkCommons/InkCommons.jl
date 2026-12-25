@@ -48,17 +48,57 @@ call, request)` on an `AbstractEngine`, so tests and other back ends can
 stand in for the native `Engine`. See [Recognition](recognition.md) for the
 implemented API.
 
-## Synthesis (0.0.4)
+## Synthesis (0.0.4, implemented for school hands)
 
 ```julia
 abstract type SchoolHand end
-struct Ecole <: SchoolHand end
+struct Ecole <: SchoolHand end              # one type per hand of the engine
 
-synthesize(text, hand::SchoolHand; seed)    # -> Ink
-synthesize(text, p::StyleProfile; seed)     # -> Ink
+synthesize(text, hand::SchoolHand; seed)    # -> Ink, 0.0.4
+synthesize(text, p::StyleProfile; seed)     # -> Ink, 0.0.6
 ```
 
-The same text, hand and seed always give the same ink.
+The same text, hand and seed always give the same ink. Both methods share
+the line wrapping, the stacking of lines and the result: an `Ink` of the
+InkML profile v1 with per-letter truth spans. See
+[Synthesis](synthesis.md) for the implemented API.
+
+### Style profiles (designed in 0.0.4, implemented in 0.0.6)
+
+A `StyleProfile` is one document of the `inkcommons-style-profile` format,
+version 1 (`schema/style-profile.v1.json` of the recognition repository),
+written by the graphometry crate: style measures in x-height units, with
+letter shapes and joins when enough ink was aligned.
+
+```julia
+struct StyleProfile
+    scope::Symbol                # :individual (one writer) or :population
+    catalogue::String            # measure catalogue, "inkcommons-graphometry-measures/1"
+    created::String              # month only, "2026-12"
+    classification::Symbol       # privacy.classification: :personal or :aggregate
+    publishable::Bool            # privacy.publishable
+    document::Dict{String,Any}   # the whole validated object, kept losslessly
+end
+
+read(path, StyleProfile)         # validated against the schema
+write(path, p::StyleProfile)     # the same object back, with the safeguards of Privacy
+measures(p); letters(p); joins(p)
+synthesize(text, p::StyleProfile; seed)
+```
+
+- The type keeps the whole JSON object, so reading and writing a profile
+  loses nothing, and the fields above are the ones the package itself acts
+  on. Accessors read the rest (`measures`, `letters`, `joins`).
+- `synthesize(text, p)` sends the profile to `inkcommons_synthesize` in
+  place of `hand` (`{"profile": {...}}`). The C interface fits the cursive
+  settings with `inkcommons_graphometry::engine::fit` and writes each line
+  with the fitted settings and `seed + i`. Wrapping, stacking, export and
+  determinism are those of the school hands, and the `hand` annotation
+  names the profile instead of a hand.
+- A profile of `:individual` scope describes one writer, so the ink made
+  from it is personal data. It stays in memory unless the caller writes
+  it. Ink to publish or share comes only from a population profile marked
+  `publishable`, as the graphometry crate requires.
 
 ## Gesture comparison (0.0.5)
 

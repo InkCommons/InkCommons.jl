@@ -25,8 +25,9 @@ end
 A reader of recognition requests. [`Engine`](@ref) runs the native library;
 other subtypes can stand in for it, for example in tests. A subtype
 implements `InkCommons.request(engine, call::Symbol, request) -> reply` for
-the calls `:text`, `:math` and `:page`, with requests and replies as
-dictionaries of the JSON of the C interface.
+the calls `:text`, `:math` and `:page` (recognition) or `:synthesize`
+(synthesis), with requests and replies as dictionaries of the JSON of the C
+interface.
 """
 abstract type AbstractEngine end
 
@@ -46,6 +47,9 @@ struct Library
     page::Ptr{Cvoid}
     engine_free::Ptr{Cvoid}
     reply_free::Ptr{Cvoid}
+    # Added to ABI version 1 later (ADR 0046 of the recognition repository):
+    # C_NULL in an older library.
+    synthesize::Ptr{Cvoid}
 end
 
 const LIBRARY = Ref{Union{Nothing,Library}}(nothing)
@@ -116,7 +120,7 @@ function _open_library(path::String)
     )
     pointers = map(n -> _symbol(handle, n), names)
     any(==(C_NULL), pointers) && error(path, " lacks a function of the C ABI version 1")
-    return Library(handle, path, pointers...)
+    return Library(handle, path, pointers..., _symbol(handle, :inkcommons_synthesize))
 end
 
 """
@@ -208,30 +212,57 @@ function _function(lib::Library, call::Symbol)
     call === :text && return lib.text
     call === :math && return lib.math
     call === :page && return lib.page
+    if call === :synthesize
+        lib.synthesize == C_NULL && error(
+            "the engine library ",
+            lib.path,
+            " predates synthesis: build inkcommons-capi from a newer commit",
+        )
+        return lib.synthesize
+    end
     return throw(ArgumentError("unknown engine call $(repr(call))"))
 end
 
 """
     request(engine::AbstractEngine, call::Symbol, request::AbstractDict) -> reply
 
-Send one request of the C interface (`call` is `:text`, `:math` or `:page`)
-and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
+Send one request of the C interface (`call` is `:text`, `:math`, `:page`
+or `:synthesize`) and return the parsed JSON reply. Throws an [`EngineError`](@ref) when the
 engine refuses the request.
 """
 function request(engine::Engine, call::Symbol, req::AbstractDict)
-    f = _function(engine.lib, call)
+    return _call(engine.lib, engine, engine.ptr, call, req)
+end
+
+"""
+    NativeSynthesizer()
+
+The native library without any model, enough for [`synthesize`](@ref),
+which needs no recognition model.
+"""
+struct NativeSynthesizer <: AbstractEngine end
+
+function request(::NativeSynthesizer, call::Symbol, req::AbstractDict)
+    call === :synthesize || throw(
+        ArgumentError("NativeSynthesizer only answers :synthesize, not $(repr(call))")
+    )
+    return _call(library(), nothing, C_NULL, call, req)
+end
+
+function _call(lib::Library, owner, ptr::Ptr{Cvoid}, call::Symbol, req::AbstractDict)
+    f = _function(lib, call)
     bytes = JSON.json(req)
     reply = Ref{Ptr{UInt8}}(C_NULL)
     len = Ref{Csize_t}(0)
-    status = GC.@preserve engine ccall(
+    status = GC.@preserve owner ccall(
         f,
         Int32,
         (Ptr{Cvoid}, Ptr{UInt8}, Csize_t, Ref{Ptr{UInt8}}, Ref{Csize_t}),
-        engine.ptr,
+        ptr,
         bytes,
         sizeof(bytes),
         reply,
         len,
     )
-    return _reply(engine.lib, status, _take_reply(engine.lib, reply[], len[]))
+    return _reply(lib, status, _take_reply(lib, reply[], len[]))
 end
