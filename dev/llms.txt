@@ -10,6 +10,7 @@
 - [Metrics](https://inkcommons.github.io/InkCommons.jl/dev/metrics/)
 - [Recognition](https://inkcommons.github.io/InkCommons.jl/dev/recognition/)
 - [Synthesis](https://inkcommons.github.io/InkCommons.jl/dev/synthesis/)
+- [Gesture comparison](https://inkcommons.github.io/InkCommons.jl/dev/gesture/)
 - [API design](https://inkcommons.github.io/InkCommons.jl/dev/design/)
 - [Privacy](https://inkcommons.github.io/InkCommons.jl/dev/privacy/)
 - [Reference](https://inkcommons.github.io/InkCommons.jl/dev/api/)

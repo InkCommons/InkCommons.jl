@@ -529,7 +529,7 @@ recognition, and `synthesize` reports that it predates synthesis.
 
 `synthesize` talks to the library through
 `InkCommons.request(engine, :synthesize, request)`, like recognition; the
-`engine` keyword (by default [`NativeSynthesizer`](@ref)) lets tests stand
+`engine` keyword (by default [`NativeLibrary`](@ref)) lets tests stand
 in for it.
 
 ## Parity with the native engine
@@ -548,6 +548,119 @@ just parity-synthesis path/to/target/release/examples/synthesize path/to/libinkc
 The continuous integration regenerates them with the pinned commit and
 fails on any difference. The engine export of one line also equals the
 synthetic samples of the recognition tests.
+
+<!-- page: Gesture comparison (https://inkcommons.github.io/InkCommons.jl/dev/gesture/) -->
+
+# Gesture comparison
+
+[`compare`](@ref) compares one line of a writer's ink with a hand of the
+cursive engine, letter by letter. A reader can agree on the text while the
+gestures differ: a t bar drawn the other way, a dot written before the
+letter's body, a lift in the middle of a letter. The comparison reports
+these differences with a severity, and withholds a letter when the
+evidence is not good enough. It runs locally in the native engine library
+(`crates/gesture` through `crates/capi` of the recognition repository).
+
+```julia
+using InkCommons
+
+ink = read("line.inkml", Ink)
+report = compare(ink, Ecole(); text = "bonjour")
+
+for (i, f) in findings(report)
+    println(letters(report)[i].character, ": ", f.kind, " (", f.severity, ")")
+end
+abstentions(report)       # letters withheld, with their status
+```
+
+## The model
+
+The model is the line the cursive engine writes with the same text, hand
+and seed: the reference stroke order, directions and pen lifts of that
+hand. `seed` defaults to the `seed` annotation of the ink, or 7. The
+[`GestureSettings`](@ref) choose the writer and mark settings of the model:
+when it writes accents, dots and t bars (`:letter`, `:lift` or `:word`),
+handedness, hand position and the t bar direction. With
+`crossbar = :auto` (the default), either direction of the t bar is
+accepted. The report holds the settings resolved for the hand.
+
+## Two ways to link the text to the ink
+
+- **Text alignment**, `compare(ink, hand; text)`: the text is aligned to
+  the ink with the published text model (the shared line alignment of the
+  recognition engine). The alignment of the whole line is tested first,
+  and each letter is then checked for weak evidence, unconfirmed marks and
+  unstable boundaries. The default engine downloads the text model on
+  first use (see [Recognition](recognition.md)).
+- **Truth alignment**, `compare(ink, hand)`: the ink's own `truth`
+  annotation and [`truthspans`](@ref) are trusted after structural checks,
+  as for the ink of [`synthesize`](@ref) or of an editor with truth spans.
+  No model is needed.
+
+Pass one line, in capture order.
+
+## The report
+
+A [`GestureReport`](@ref) has the text, hand, seed and resolved settings of
+the model, the line `scale` (ink units per model unit) and `slantdelta`
+(extra slant of the line), and one [`LetterReport`](@ref) per character,
+spaces included. Every letter has a `status`:
+
+| Status | Meaning |
+| --- | --- |
+| `:compared` | compared; only these letters can have findings |
+| `:no_model_ink` | a space, or a combining mark drawn under its base letter |
+| `:unaligned` | no ink linked to the letter |
+| `:fragmented` | disjoint parts of one stroke linked to the letter |
+| `:insufficient_ink` | no moving stroke, or no usable line scale |
+| `:partial_trace` | the links leave gaps in a stroke |
+| `:weak_emission` | the text model gives the letter too little evidence |
+| `:unconfirmed_mark` | stroke ownership or mark count lacks support from page analysis |
+| `:uncertain_boundary` | the join with a neighbour disagrees with the model |
+| `:boundary_sensitive` | the findings change under a plausible other split |
+| `:rejected_alignment` | the alignment of the whole line failed its confidence test |
+
+The last five statuses happen only with text alignment.
+[`abstentions`](@ref) returns the withheld letters. A withheld letter has
+no measurement and no finding. That is missing evidence, not a sign of
+good handwriting.
+
+A compared letter has its `source` and `model` stroke ranges (their
+lengths are the written and expected stroke counts), its `heightratio`,
+`slantdelta` and `shapedistance`, one [`StrokeMatch`](@ref) per written
+stroke, and its [`GestureFinding`](@ref)s:
+
+| Kind | Found when | Major when |
+| --- | --- | --- |
+| `:stroke_count` | another number of strokes than the model | always |
+| `:extra_lift` | two written strokes match one continuous model stroke | always |
+| `:missing_lift` | one written stroke matches two model strokes | always |
+| `:stroke_order` | the strokes come in another order | always |
+| `:stroke_direction` | a stroke goes the other way | always |
+| `:proportions` | the height differs by more than 20 % | above 40 % |
+| `:slant` | the local slant differs by more than 0.2 | above 0.4 |
+| `:shape` | the mean shape distance is above 0.18 x-height | above 0.35 |
+
+Indices are 1-based: letters count characters of the text, and `source`
+strokes and finding strokes refer to the strokes of the ink; `model`
+strokes refer to the strokes of the model.
+
+The findings are review cues for a person who knows the writer, not a
+grade. Different school forms, a tilted baseline and an imperfect
+alignment can all produce them. The report contains the text and links to
+the ink, so treat it like the ink: keep it local, and recompute it after
+any change.
+
+## Engine library
+
+Gesture comparison uses the library named by `INKCOMMONS_LIB`, through
+`InkCommons.request(engine, :gesture, request)`. It needs a build of
+`inkcommons-capi` that has `inkcommons_compare_gesture`, added to C ABI
+version 1 by recognition PR #362 (its ADR 0047). An older library still
+loads for recognition and synthesis, and `compare` reports that the
+library predates gesture comparison. Truth alignment uses
+[`NativeLibrary`](@ref), without any model; text alignment uses
+[`default_engine`](@ref) unless `engine` is given.
 
 <!-- page: API design (https://inkcommons.github.io/InkCommons.jl/dev/design/) -->
 
@@ -648,11 +761,18 @@ synthesize(text, p::StyleProfile; seed)
   it. Ink to publish or share comes only from a population profile marked
   `publishable`, as the graphometry crate requires.
 
-## Gesture comparison (0.0.5)
+## Gesture comparison (0.0.5, implemented)
 
 ```julia
-compare(ink, hand::SchoolHand)  # -> per-letter report
+compare(ink, hand::SchoolHand; text)   # -> GestureReport, text aligned with the text model
+compare(ink, hand::SchoolHand)         # -> GestureReport, with the ink's truth spans
 ```
+
+The report is the per-letter gesture report version 4 of the engine, typed:
+a `LetterReport` per character with its status, stroke ranges,
+measurements, stroke matches and `GestureFinding`s. Abstentions are
+statuses, never empty findings presented as good handwriting. See
+[Gesture comparison](gesture.md) for the implemented API.
 
 ## Graphometry (0.0.6)
 
@@ -684,6 +804,8 @@ rest of the package already follows the first one.
   model files from the Hugging Face Hub, at pinned revisions with SHA-256
   checks, on first use (see [Recognition](recognition.md)); no ink, text
   or result is sent with it. Synthesis needs no model and no network.
+  Gesture reports are computed on the machine too; they hold the text and
+  links to the writer's ink, so treat them like the ink.
 - **Private files.** `write(path, p::StyleProfile)` creates the file with
   mode `600` (owner read and write only).
 - **No accidental commits.** `write(path, p::StyleProfile)` refuses a path
@@ -711,7 +833,7 @@ InkCommons
 
 Julia entry point to the InkCommons ink and gesture tools.
 
-The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition and synthesis run in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of later phases (gesture comparison and graphometry).
+The pure-Julia core holds the ink types, the InkML reader and writer for the InkCommons profile v1, geometric operations and metrics. It has no binary dependency. Recognition, synthesis and gesture comparison run in the native engine library, loaded on first use from `INKCOMMONS_LIB`. See the documentation for the roadmap of the later phase (graphometry).
 
 
 ---
@@ -720,7 +842,7 @@ The pure-Julia core holds the ink types, the InkML reader and writer for the Ink
 AbstractEngine
 ```
 
-A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page` (recognition) or `:synthesize` (synthesis), with requests and replies as dictionaries of the JSON of the C interface.
+A reader of recognition requests. [`Engine`](@ref) runs the native library; other subtypes can stand in for it, for example in tests. A subtype implements `InkCommons.request(engine, call::Symbol, request) -> reply` for the calls `:text`, `:math` and `:page` (recognition), `:synthesize` (synthesis) or `:gesture` (gesture comparison), with requests and replies as dictionaries of the JSON of the C interface.
 
 
 ---
@@ -852,6 +974,147 @@ Contemporary writing: shorter loops, more variation between letters, faster moti
 ---
 
 ```julia
+Tuple{Types...}
+```
+
+A tuple is a fixed-length container that can hold any values of different types, but cannot be modified (it is immutable). The values can be accessed via indexing. Tuple literals are written with commas and parentheses:
+
+```jldoctest
+julia> (1, 1+1)
+(1, 2)
+
+julia> (1,)
+(1,)
+
+julia> x = (0.0, "hello", 6*7)
+(0.0, "hello", 42)
+
+julia> x[2]
+"hello"
+
+julia> typeof(x)
+Tuple{Float64, String, Int64}
+```
+
+A length-1 tuple must be written with a comma, `(1,)`, since `(1)` would just be a parenthesized value. `()` represents the empty (length-0) tuple.
+
+A tuple can be constructed from an iterator by using a `Tuple` type as constructor:
+
+```jldoctest
+julia> Tuple(["a", 1])
+("a", 1)
+
+julia> Tuple{String, Float64}(["a", 1])
+("a", 1.0)
+```
+
+Tuple types are covariant in their parameters: `Tuple{Int}` is a subtype of `Tuple{Any}`. Therefore `Tuple{Any}` is considered an abstract type, and tuple types are only concrete if their parameters are. Tuples do not have field names; fields are only accessed by index. Tuple types may have any number of parameters.
+
+See the manual section on [Tuple Types](@ref).
+
+See also [`Vararg`](@ref), [`NTuple`](@ref), [`ntuple`](@ref), [`tuple`](@ref), [`NamedTuple`](@ref).
+
+
+---
+
+```julia
+Tuple{Types...}
+```
+
+A tuple is a fixed-length container that can hold any values of different types, but cannot be modified (it is immutable). The values can be accessed via indexing. Tuple literals are written with commas and parentheses:
+
+```jldoctest
+julia> (1, 1+1)
+(1, 2)
+
+julia> (1,)
+(1,)
+
+julia> x = (0.0, "hello", 6*7)
+(0.0, "hello", 42)
+
+julia> x[2]
+"hello"
+
+julia> typeof(x)
+Tuple{Float64, String, Int64}
+```
+
+A length-1 tuple must be written with a comma, `(1,)`, since `(1)` would just be a parenthesized value. `()` represents the empty (length-0) tuple.
+
+A tuple can be constructed from an iterator by using a `Tuple` type as constructor:
+
+```jldoctest
+julia> Tuple(["a", 1])
+("a", 1)
+
+julia> Tuple{String, Float64}(["a", 1])
+("a", 1.0)
+```
+
+Tuple types are covariant in their parameters: `Tuple{Int}` is a subtype of `Tuple{Any}`. Therefore `Tuple{Any}` is considered an abstract type, and tuple types are only concrete if their parameters are. Tuples do not have field names; fields are only accessed by index. Tuple types may have any number of parameters.
+
+See the manual section on [Tuple Types](@ref).
+
+See also [`Vararg`](@ref), [`NTuple`](@ref), [`ntuple`](@ref), [`tuple`](@ref), [`NamedTuple`](@ref).
+
+
+---
+
+```julia
+GestureFinding(kind, severity, stroke)
+```
+
+One finding on a letter: its `kind` (one of [`FINDING_KINDS`](@ref)), its `severity` (`:minor` or `:major`) and, for a reversed stroke, a restart or an unexpected connection, the `stroke` of the ink concerned (from 1), `nothing` otherwise.
+
+|                Kind |                                              Found when | Major when |
+| -------------------:| -------------------------------------------------------:| ----------:|
+|     `:stroke_count` | the letter has another number of strokes than the model |     always |
+|       `:extra_lift` |   two written strokes match one continuous model stroke |     always |
+|     `:missing_lift` |            one written stroke matches two model strokes |     always |
+|     `:stroke_order` |                       the strokes come in another order |     always |
+| `:stroke_direction` |                             a stroke goes the other way |     always |
+|      `:proportions` |                    the height differs by more than 20 % | above 40 % |
+|            `:slant` |                the local slant differs by more than 0.2 |  above 0.4 |
+|            `:shape` |          the mean shape distance is above 0.18 x-height | above 0.35 |
+
+
+---
+
+```julia
+GestureReport
+```
+
+The per-letter comparison of a line of ink with a hand, from [`compare`](@ref):
+
+  * `version`: the report version of the engine (4);
+  * `text`, `hand` (a [`SchoolHand`](@ref)) and `seed` of the model;
+  * `settings`: the resolved [`GestureSettings`](@ref) of the model;
+  * `scale`: ink units per model unit, and `slantdelta`: the extra slant of the line, both line medians or `nothing`;
+  * `letters`: one [`LetterReport`](@ref) per character of `text`.
+
+See also [`letters`](@ref), [`findings`](@ref), [`abstentions`](@ref).
+
+
+---
+
+```julia
+GestureSettings(; accents, dots, tbars, handedness, position, crossbar,
+                paperrotation, penangle)
+```
+
+The writer and mark settings of the model that [`compare`](@ref) compares the ink with. Each field left at `nothing` takes the default of the hand; the report holds the resolved settings, with every field set.
+
+  * `accents`, `dots`, `tbars`: when the model writes accents, i and j dots and t bars: `:letter` (right after the letter's body), `:lift` (at the next pen lift) or `:word` (after the whole word).
+  * `handedness`: `:right` or `:left`.
+  * `position`: hand position relative to the line, `:below`, `:beside` or `:above`.
+  * `crossbar`: direction of the t bar. `:auto` follows the recommended direction and accepts either one; `:left_to_right` and `:right_to_left` flag the other direction.
+  * `paperrotation`, `penangle`: clockwise angles in degrees. They change only pressure, never the shapes compared.
+
+
+---
+
+```julia
 Ink(strokes; channels, annotations = Annotation[], layout, timestamp = nothing,
     contexts = Dict{String,Vector{TraceChannel}}(), preserved = String[])
 ```
@@ -881,6 +1144,22 @@ Lenient() <: TextVariant
 ```
 
 Lenient normalisation, applied to the strict text: Unicode lowercase, NFD and removal of all marks; `œ` and `æ` expanded to `oe` and `ae`; ASCII apostrophes deleted and every other punctuation character replaced by a space; white space trimmed and collapsed again. Digits and symbols are kept.
+
+
+---
+
+```julia
+LetterReport
+```
+
+The comparison of one character of the text (spaces included):
+
+  * `index` (from 1) and `character`;
+  * `status`: one of [`GESTURE_STATUSES`](@ref);
+  * `source` and `model`: the [`StrokeRange`](@ref)s of the letter in the ink and in the model, in capture order. Their lengths are the written and expected stroke counts;
+  * `heightratio`, `slantdelta`, `shapedistance`: the measurements, or `nothing` when unavailable;
+  * `matches`: one [`StrokeMatch`](@ref) per written stroke, in capture order;
+  * `findings`: the [`GestureFinding`](@ref)s. An empty list says nothing when the letter was not compared.
 
 
 ---
@@ -958,10 +1237,10 @@ Identity of the model that produced a reading.
 ---
 
 ```julia
-NativeSynthesizer()
+NativeLibrary()
 ```
 
-The native library without any model, enough for [`synthesize`](@ref), which needs no recognition model.
+The native library without any model: enough for page analysis, for [`synthesize`](@ref) and for [`compare`](@ref) with given truth spans, none of which needs a model file. It answers `:page`, `:synthesize` and `:gesture`.
 
 
 ---
@@ -1102,6 +1381,15 @@ An ordered sequence of [`Point`](@ref)s drawn without lifting the pen: one InkML
 ---
 
 ```julia
+StrokeMatch(source, model, reversed, distance)
+```
+
+A written stroke (`source`, from 1) matched with a stroke of the model (`model`, from 1); `reversed` when it goes the other way, and the resampled trajectory `distance` in x-heights.
+
+
+---
+
+```julia
 StrokeRange(stroke, points)
 ```
 
@@ -1194,6 +1482,15 @@ Texts by sample ID, read from a headerless UTF-8 table of `id<TAB>text` lines wi
 ---
 
 ```julia
+abstentions(report::GestureReport) -> Vector{LetterReport}
+```
+
+The letters the comparison withheld: every status other than `:compared` and `:no_model_ink` (spaces and marks drawn under their base letter). For these letters the report has no measurement and no finding, which is unavailable evidence, not a sign of good handwriting.
+
+
+---
+
+```julia
 annotation(ink, type) -> Union{String,Nothing}
 ```
 
@@ -1254,6 +1551,38 @@ channels(ink, i) -> Vector{TraceChannel}
 ```
 
 The default trace channels of `ink`, in the order of its trace format, or the channels of its `i`-th stroke, which depend on the stroke's context.
+
+
+---
+
+```julia
+compare(ink::Ink, hand::SchoolHand; text=nothing, seed=nothing,
+        settings=GestureSettings(), engine) -> GestureReport
+```
+
+Compare one line of a writer's ink with the model of `hand`, letter by letter, and return the [`GestureReport`](@ref) of the gesture comparison of the engine (report version 4).
+
+The model is the line written by the cursive engine with the same text, hand and `seed`. For every letter the report compares the stroke count, the stroke order and direction, the pen lifts, the proportions, the slant and the shape, after fitting the size and slant of the whole line. It reports [`GestureFinding`](@ref)s with a severity, or withholds the letter (an abstention, see [`abstentions`](@ref)) when the evidence is not good enough.
+
+The ink is linked to the text in one of two ways:
+
+  * With `text`, the text is aligned to the ink with the text model of the engine (by default [`default_engine`](@ref), which downloads the published model on first use). The alignment of the whole line is tested first; letters whose links are uncertain are withheld.
+  * Without `text`, the ink's own truth is used: the `truth` annotation and the [`truthspans`](@ref) of its profile, as written by [`synthesize`](@ref) or an editor. No model is needed (the default engine is then [`NativeLibrary`](@ref)).
+
+`seed` defaults to the `seed` annotation of the ink, or 7. `settings` chooses the model's writer and mark settings, such as the t bar direction; the report holds them resolved for the hand.
+
+Pass one line, in capture order. Stroke indices in the report refer to the strokes of `ink`; model indices refer to the strokes of the model.
+
+The report is for review, not a grade. It is a disposable local result: recompute it after any change to the ink.
+
+# Examples
+
+```julia
+ink = read("line.inkml", Ink)
+report = compare(ink, Ecole(); text = "bonjour")
+findings(report)       # letter index => GestureFinding
+abstentions(report)    # letters the comparison withheld
+```
 
 
 ---
@@ -1342,6 +1671,25 @@ julia> r = errorrates("été", "ete");
 julia> cer(r.strict), cer(r.lenient)
 (0.6666666666666666, 0.0)
 ```
+
+
+---
+
+```julia
+findings(report::GestureReport) -> Vector{Pair{Int,GestureFinding}}
+findings(letter::LetterReport) -> Vector{GestureFinding}
+```
+
+The findings of the report, as pairs of the letter index (from 1) and the finding, in text order; or the findings of one letter.
+
+
+---
+
+```julia
+letters(report::GestureReport) -> Vector{LetterReport}
+```
+
+The letters of the report, one per character of its text.
 
 
 ---
@@ -1501,7 +1849,7 @@ The strokes of `ink`, in document order.
 
 ```julia
 synthesize(text, hand::SchoolHand; seed, language="fr", linewidth=nothing,
-           linespacing=nothing, engine=NativeSynthesizer()) -> Ink
+           linespacing=nothing, engine=NativeLibrary()) -> Ink
 ```
 
 Write `text` in `hand` with the cursive engine. The same text, hand, seed and settings always give the same ink.
@@ -1779,7 +2127,12 @@ The *milestone* column refers to the [roadmap](https://github.com/InkCommons/Ink
 | SYN-006 | Must | 0.0.4 | The package shall give the same ink as the `synthesize` example of the C interface built from the same commit, on the synthetic parity texts. |
 | SYN-007 | Must | 0.0.4 | If the engine library predates synthesis, then `synthesize` shall throw an error saying so, and recognition shall keep working. |
 | SYN-008 | Won't | 0.0.4 | Synthesis will not need a model file or network access. |
-| GES-001 | Must | 0.0.5 | When `compare(ink, hand)` is called with a school hand, the package shall return a per-letter report. |
+| GES-001 | Must | 0.0.5 | When `compare(ink, hand; text)` is called with a school hand, the package shall return a per-letter report of stroke count, order and direction, pen lifts, proportions, slant and shape, with findings and severities. |
+| GES-002 | Must | 0.0.5 | When `compare` is given a text, the package shall align it to the ink with the shared text alignment of the engine and its text model. |
+| GES-003 | Must | 0.0.5 | When `compare` is given no text, the package shall use the truth annotation and truth spans of the ink, without a model. |
+| GES-004 | Must | 0.0.5 | If the evidence for a letter is insufficient, then the package shall report it withheld with its status, without measurements or findings. |
+| GES-005 | Must | 0.0.5 | The package shall give the same report as the `gesture` example of the recognition repository built from the same commit, on its controlled perturbations and the synthetic parity fixtures. |
+| GES-006 | Must | 0.0.5 | If the engine library predates gesture comparison, then `compare` shall throw an error saying so, and recognition and synthesis shall keep working. |
 
 ## Graphometry (GRA)
 
@@ -1892,6 +2245,27 @@ Milestones `0.0.x` are roadmap phases, not releases: they are neither
 registered nor tagged.
 
 ## [Unreleased]
+
+### Added
+
+- Gesture comparison with the native engine through
+  `inkcommons_compare_gesture` of the C interface: `compare(ink,
+  hand::SchoolHand; text, seed, settings)` returns the per-letter gesture
+  report (version 4 of the engine) as a typed `GestureReport` of
+  `LetterReport`s, with stroke count, order and direction, pen lifts,
+  proportions, slant and shape distance, `StrokeMatch`es, and
+  `GestureFinding`s with severities. With `text`, the text is aligned to
+  the ink with the shared text alignment and the published text model;
+  without it, the ink's truth spans are used and no model is needed.
+- Abstentions as letter statuses (`GESTURE_STATUSES`), with `letters`,
+  `findings` and `abstentions`; `FINDING_KINDS`.
+- `GestureSettings`: the writer and mark settings of the model, such as
+  the timing of marks and the direction of the t bar.
+
+### Changed
+
+- `NativeSynthesizer` is now `NativeLibrary`, the engine library without
+  models, which also answers `:page` and `:gesture`.
 
 ## [0.0.4] - 2026-12-25
 
