@@ -84,3 +84,12 @@ parity-gesture perturbations gesture lib:
     julia +{{current}} --project=. scripts/gesture_parity.jl {{perturbations}} {{gesture}}
     julia +{{current}} --project=. scripts/gesture_fixture_check.jl
     INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'
+
+# Regenerate the style profile parity fixtures with the `style` example of
+# crates/capi built at the recognition commit of the engine CI job, from
+# synthetic writers written by the C interface library `lib` of the same
+# build, then run the engine tests with that library
+parity-graphometry style lib:
+    INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. scripts/graphometry_parity.jl {{style}}
+    julia +{{current}} --project=. scripts/graphometry_fixture_check.jl
+    INKCOMMONS_LIB={{lib}} julia +{{current}} --project=. -e 'using Pkg; Pkg.test(; test_args = ["engine"])'

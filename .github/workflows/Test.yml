@@ -58,7 +58,7 @@ jobs:
           julia --project=test/jet test/jet/runjet.jl
 
   engine:
-    # Recognition, synthesis and gesture comparison against the native
+    # Recognition, synthesis, gesture comparison and style profiles against the native
     # engine: build the C interface library (crates/capi), the inkrec
     # command line and the reference examples of inkcommons-recognition at
     # a pinned commit, check that the parity fixtures equal what they print
@@ -72,7 +72,7 @@ jobs:
       matrix:
         version: ["1.10", "1.13"]
     env:
-      RECOGNITION_COMMIT: 080320007d64081d440eeceee202e3f31c92db5a
+      RECOGNITION_COMMIT: 558e91818e389860dd15114f35231e6931ef878b
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -88,7 +88,8 @@ jobs:
         working-directory: recognition
         run: |
           cargo build --locked --release -p inkcommons-capi -p inkcommons-eval
-          cargo build --locked --release -p inkcommons-capi --example synthesize
+          cargo build --locked --release -p inkcommons-capi \
+            --example synthesize --example style
           cargo build --locked --release -p inkcommons-gesture --features serde \
             --example gesture --example perturbations
       - uses: julia-actions/setup-julia@v3
@@ -113,6 +114,13 @@ jobs:
           examples=recognition/target/release/examples
           julia --project=. scripts/gesture_parity.jl "$examples/perturbations" "$examples/gesture"
           julia --project=. scripts/gesture_fixture_check.jl
+      - name: Style profile schema and fixtures equal the native reference
+        env:
+          INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so
+        run: |
+          cmp src/graphometry/style-profile.v1.json recognition/schema/style-profile.v1.json
+          julia --project=. scripts/graphometry_parity.jl recognition/target/release/examples/style
+          julia --project=. scripts/graphometry_fixture_check.jl
       - name: Engine tests
         env:
           INKCOMMONS_LIB: ${{ github.workspace }}/recognition/target/release/libinkcommons.so
