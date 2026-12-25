@@ -79,3 +79,11 @@ native code, for instance on platforms without a prebuilt library.
   `synthesize` reports that it is missing.
 - The release decision is unchanged: there is still no release, and the
   engine CI job builds the library from a pinned recognition commit.
+
+## Status in 0.0.5
+
+- Gesture comparison uses the same library: `inkcommons_compare_gesture`
+  was added to C ABI version 1 (recognition ADR 0047) and is looked up
+  separately, like synthesis.
+- Still no release: the engine CI job builds the library and the reference
+  examples from a pinned recognition commit.

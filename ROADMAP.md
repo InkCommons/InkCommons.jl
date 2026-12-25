@@ -17,8 +17,8 @@ registry nor tagged. The requirement identifiers refer to
 | 0.0.2 | 1 | Editor InkML files, ink metrics in pure Julia | Done |
 | 0.0.3 | 2 | Recognition through the native engine library | Done |
 | 0.0.4 | 3 | Synthesis from school hands; style profile type designed | Done |
-| 0.0.5 | 4 | Gesture comparison against school hands | Next (design) |
-| 0.0.6 | 5 | Graphometry: style and population profiles | Design only |
+| 0.0.5 | 4 | Gesture comparison against school hands | Done |
+| 0.0.6 | 5 | Graphometry: style and population profiles | Next (design) |
 
 ## 0.0.1: foundations (phase 0)
 
@@ -88,11 +88,23 @@ registry nor tagged. The requirement identifiers refer to
 - `synthesize(text, p::StyleProfile; seed)` is designed (see the API design
   page) and implemented in 0.0.6 (SYN-002).
 
-## 0.0.5: gesture comparison (phase 4, next, design only)
+## 0.0.5: gesture comparison (phase 4, done)
 
-- `compare(ink, hand::SchoolHand)` returns a per-letter report.
+- `compare(ink, hand::SchoolHand; text)` returns the per-letter gesture
+  report of the engine (report version 4, recognition ADR 0014) as a typed
+  `GestureReport`: stroke count, order and direction, pen lifts,
+  proportions, slant and shape distance, with findings and severities
+  (GES-001).
+- With `text`, the line goes through the shared text alignment of the
+  engine (recognition #314) and its text model; without it, the ink's
+  truth spans are used (GES-002, GES-003).
+- Abstentions are letter statuses, with no measurement and no finding
+  (GES-004).
+- Through `inkcommons_compare_gesture` of the same C interface
+  (recognition PR #362, ADR 0047), with parity against the `gesture`
+  example on the controlled perturbations of its tests (GES-005, GES-006).
 
-## 0.0.6: graphometry (phase 5, design only)
+## 0.0.6: graphometry (phase 5, next, design only)
 
 - `profile(samples; texts) -> StyleProfile` in the
   `inkcommons-style-profile` version 1 format.
